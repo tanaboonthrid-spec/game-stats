@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TFT Stats — จัดอันดับยูนิต TFT ตามดาว พร้อมจัดทีมตามเทรต</title>
+  <meta name="description" content="จัดอันดับยูนิต TFT เซ็ตปัจจุบัน ดาเมจต่อวินาที เลือดจริง ค่าพลังรวม ตามดาว 1-3 พร้อมจัดทีมดูเทรตที่ติด และสูตรไอเทม อัปเดตอัตโนมัติ">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="extra.css">
+</head>
+<body>
+  <nav class="topnav"></nav>
+  <header>
+    <h1>TFT Stats <span id="ver" class="badge">กำลังโหลด…</span></h1>
+    <p>ยูนิตตัวไหนตีแรง ทนสุด ตามดาว · กดปุ่ม + เพื่อจัดทีมและดูเทรตที่ติด · <a href="https://teamfighttactics.leagueoflegends.com/th-th/news/tags/patch-notes/" target="_blank" rel="noopener">แพตช์โน้ตทางการ (ไทย) ↗</a></p>
+  </header>
+  <main>
+    <div class="notice">คำนวณจากค่าสถานะของยูนิต (ตีธรรมดา, เลือด, เกราะ, ต้านเวท, เวลาเติมมานา) ยังไม่รวมดาเมจสกิล ไอเทม และโบนัสเทรต
+      เพราะสกิล TFT แต่ละตัวทำงานต่างกันมาก ตัวเลขสกิลแยกตามดาวดูได้เมื่อกดที่ยูนิต</div>
+    <section class="controls">
+      <div class="row"><span class="lbl">ดาว:</span><div id="stars" class="chips"></div></div>
+      <div class="row"><span class="lbl">ราคา:</span><div id="costs" class="chips"></div></div>
+      <div class="row"><span class="lbl">เรียงตาม:</span><div id="sorts" class="chips"></div>
+        <input id="search" type="search" placeholder="ค้นหายูนิตหรือเทรต…"></div>
+    </section>
+    <section id="detail" class="card" hidden></section>
+    <div class="grid">
+      <section class="card">
+        <h2>อันดับยูนิต <small id="count"></small></h2>
+        <div class="scroll"><table>
+          <thead><tr><th>#</th><th>ยูนิต</th><th>DPS</th><th>เลือดจริง</th><th>ค่าพลัง</th><th>ร่ายสกิลแรก</th><th></th></tr></thead>
+          <tbody id="unit-body"></tbody></table></div>
+      </section>
+      <section class="card">
+        <h2>ทีมของฉัน <small id="team-count"></small> <button id="team-clear" class="mini">ล้าง</button></h2>
+        <div id="team"></div>
+        <h3>เทรตที่ติด</h3>
+        <div id="traits"></div>
+      </section>
+    </div>
+    <section class="card">
+      <h2>สูตรไอเทม</h2>
+      <input id="item-search" type="search" placeholder="ค้นหาไอเทมหรือชิ้นส่วน…" class="wide-input">
+      <div class="scroll"><table><thead><tr><th>ไอเทม</th><th>สูตร</th><th>ความสามารถ</th></tr></thead><tbody id="item-body"></tbody></table></div>
+    </section>
+  </main>
+  <footer>
+    <p>สูตร: 2 ดาว = เลือด/ดาเมจ ×1.8, 3 ดาว ×3.24 · DPS = ดาเมจ × ความเร็วโจมตี × (1 + คริ × (ตัวคูณคริ − 1)) · เลือดจริง = เลือด × (1 + (เกราะ + ต้านเวท) / 200) ·
+      ค่าพลัง = √(DPS × เลือดจริง) · ร่ายสกิลแรก = มานาที่ขาด ÷ (10 มานาต่อการตี × ความเร็วโจมตี) · ข้อมูล: CommunityDragon</p>
+    <p>This site isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in
+      producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+  </footer>
+  <script type="module" src="tft.js"></script>
+</body>
+</html>

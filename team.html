@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoL Team Builder 5v5 — จัดทีมเทียบอัตราชนะตามจำนวนไอเทม</title>
+  <meta name="description" content="จัดทีม LoL ของคุณและฝ่ายตรงข้าม 5v5 ดูอัตราชนะไฟต์ทีม ความได้เปรียบ ค่าพลังรวม และทีมไหนออกดาเมจเร็วกว่า ตอนมีของ 1-5 ชิ้น อัปเดตตามแพตช์ล่าสุด">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="team.css">
+</head>
+<body>
+  <nav class="topnav"></nav>
+  <header>
+    <h1>LoL Team Builder 5v5 <span id="patch" class="badge">กำลังโหลด…</span></h1>
+    <p>จัดทีมเราและทีมศัตรู แล้วดูว่าตอนมีของกี่ชิ้นใครได้เปรียบ ใครออกดาเมจเร็วกว่า และโอกาสชนะไฟต์ทีม</p>
+  </header>
+
+  <main>
+    <datalist id="champ-list"></datalist>
+    <div class="teams">
+      <section class="card team ally"><h2>ทีมเรา <button class="mini" data-random="ally">สุ่ม</button></h2><div id="team-ally"></div></section>
+      <section class="card team enemy"><h2>ทีมศัตรู <button class="mini" data-random="enemy">สุ่ม</button></h2><div id="team-enemy"></div></section>
+    </div>
+
+    <details class="card settings" open>
+      <summary>ตั้งค่าละเอียด</summary>
+      <div class="set-grid">
+        <label>การเลือกเป้าหมาย
+          <select id="focus">
+            <option value="smart">อัตโนมัติ (นักฆ่าเจาะหลัง, ที่เหลือตีหน้า)</option>
+            <option value="front">ตีตัวหน้า (ระยะสั้นก่อน)</option>
+            <option value="back">เจาะหลัง (ระยะไกลก่อน)</option>
+            <option value="lowest">ตีตัวเลือดน้อยสุด</option>
+          </select></label>
+        <label>ความแม่นการเล่น ± (%) <input id="variance" type="number" value="25" min="0" max="80" step="5"></label>
+        <label>เวลาเปิดไฟต์ไม่พร้อมกัน (วินาที) <input id="reaction" type="number" value="1" min="0" max="5" step="0.5"></label>
+        <label>จำนวนรอบจำลอง <input id="runs" type="number" value="300" min="50" max="2000" step="50"></label>
+      </div>
+      <p class="hint">ในแต่ละช่องผู้เล่นปรับได้: สายบิลด์ (AD/AP/แทงค์), เลเวลนำ/ตาม, ของนำ/ตาม และเลือกไอเทมเองได้ (ปุ่ม ⚙)</p>
+    </details>
+
+    <div id="status" class="status"></div>
+    <section class="card">
+      <h2>ผลเทียบตามจำนวนไอเทม <small>กดแถวเพื่อดูรายตัว</small></h2>
+      <div class="scroll-x">
+        <table class="result">
+          <thead><tr><th>ช่วง</th><th>โอกาสชนะ</th><th>ได้เปรียบ</th><th>ค่าพลังรวม<br><small>เรา / ศัตรู</small></th>
+            <th>DPS ทีม<br><small>เรา / ศัตรู</small></th><th>คอมโบเปิดไฟต์<br><small>เรา / ศัตรู</small></th>
+            <th>ฆ่าทั้งทีมใน<br><small>เรา / ศัตรู</small></th><th>ใครออกดาเมจเร็วกว่า</th><th>ดาเมจทีมเรา<br><small>กายภาพ/เวท/จริง</small></th></tr></thead>
+          <tbody id="result-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card" id="stage-detail"></section>
+  </main>
+
+  <footer>
+    <p>วิธีคำนวณ: ทุกตัวคำนวณดาเมจใส่ศัตรูแต่ละตัวตามเลือด/เกราะ/ต้านเวทจริง → จำลองไฟต์ทีมทีละ 0.05 วิ (เปิดคอมโบก่อนแล้วตีต่อเนื่อง)
+      โดยสุ่มความแม่นและจังหวะเปิดไฟต์หลายร้อยรอบ · ค่าพลังรวม = √(DPS ทีม × เลือดจริงทีม) ·
+      ยังไม่รวมฮีล/โล่/ควบคุม (CC), ดาเมจหมู่ (AoE), พาสซีฟ, รูน และการยืนตำแหน่ง ใช้เทียบแนวโน้ม ไม่ใช่ทำนายผลเกมจริง</p>
+    <p>LoL Team Builder isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially
+      involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or
+      registered trademarks of Riot Games, Inc.</p>
+  </footer>
+  <script type="module" src="team.js"></script>
+  <script type="module" src="nav.js"></script>
+</body>
+</html>

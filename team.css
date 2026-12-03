@@ -1,0 +1,59 @@
+.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 1000px) { .teams { grid-template-columns: 1fr; } }
+.team.ally { border-top: 3px solid #2fd3a6; } .team.enemy { border-top: 3px solid #ff4655; }
+.team h2 { display: flex; justify-content: space-between; align-items: center; }
+.mini { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer; font-size: 13px; }
+.slot { display: grid; grid-template-columns: 34px 52px 1fr 118px 78px 70px 30px; gap: 6px; align-items: center; padding: 5px 0; border-bottom: 1px solid #1b2440; }
+.slot img.pic { width: 34px; height: 34px; border-radius: 6px; background: #222; }
+.slot .role { color: var(--muted); font-size: 12px; }
+.slot input, .slot select, .settings select, .settings input, .custom select { background: var(--bg); color: var(--text);
+  border: 1px solid var(--line); border-radius: 6px; padding: 5px; width: 100%; font: inherit; font-size: 13px; }
+.slot button { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; height: 30px; }
+.slot button.on { border-color: var(--accent); }
+.custom { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 4px 0 6px; }
+.slot .auto { grid-column: 3 / -1; font-size: 12px; color: var(--muted); }
+.slot .auto img { width: 20px; height: 20px; vertical-align: middle; border-radius: 3px; }
+.settings summary { cursor: pointer; font-weight: 600; }
+.set-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+.set-grid label { color: var(--muted); font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.set-grid input[type=number] { width: 90px; }
+.scroll-x { overflow-x: auto; }
+table.result th small { color: var(--muted); font-weight: 400; }
+table.result tbody tr { cursor: pointer; }
+table.result tr.sel { background: #1b2440; }
+.wr { display: flex; align-items: center; gap: 6px; min-width: 150px; }
+.wr .bar { flex: 1; height: 10px; background: #3a141a; border-radius: 99px; overflow: hidden; }
+.wr .bar div { height: 100%; background: #2fd3a6; }
+.good { color: #2fd3a6; font-weight: 600; } .bad { color: #ff4655; font-weight: 600; }
+.vs { white-space: nowrap; }
+.unit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 1000px) { .unit-grid { grid-template-columns: 1fr; } }
+.unit { display: grid; grid-template-columns: 40px 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1b2440; }
+.unit img.pic { width: 40px; height: 40px; border-radius: 6px; }
+.unit .items img { width: 22px; height: 22px; border-radius: 3px; margin-right: 2px; vertical-align: middle; }
+.unit small { color: var(--muted); font-size: 12px; display: block; }
+.share { height: 6px; background: #0d1426; border-radius: 99px; overflow: hidden; margin-top: 3px; }
+.share div { height: 100%; background: var(--accent); }
+
+/* ---------- Responsive ---------- */
+.slot input[data-f=name] { min-width: 0; }
+@media (max-width: 640px) {
+  .teams { gap: 0; }
+  .slot { grid-template-columns: 40px 1fr 1fr 1fr 40px; row-gap: 4px; }
+  .slot img.pic { grid-column: 1; grid-row: 1; }
+  .slot .role { grid-column: 1; grid-row: 2; font-size: 11px; text-align: center; }
+  .slot [data-f=name] { grid-column: 2 / -1; grid-row: 1; }
+  .slot [data-f=mode] { grid-column: 2; grid-row: 2; }
+  .slot [data-f=lvl] { grid-column: 3; grid-row: 2; }
+  .slot [data-f=itm] { grid-column: 4; grid-row: 2; }
+  .slot [data-f=open] { grid-column: 5; grid-row: 2; height: 100%; }
+  .slot .auto { grid-column: 1 / -1; grid-row: 3; }
+  .slot input, .slot select { padding: 6px 4px; }
+  .custom { grid-template-columns: 1fr 1fr; }
+  .set-grid { grid-template-columns: 1fr 1fr; }
+  .set-grid label:first-child { grid-column: 1 / -1; }
+  .set-grid input[type=number] { width: 100%; }
+  table.result { font-size: 13px; }
+  .wr { min-width: 110px; }
+  .unit img.pic { width: 34px; height: 34px; }
+}

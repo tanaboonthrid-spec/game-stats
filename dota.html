@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dota 2 Tier List — อัตราชนะฮีโร่ตามแรงก์ แพตช์ล่าสุด</title>
+  <meta name="description" content="จัดอันดับฮีโร่ Dota 2 ตามอัตราชนะแยกแรงก์ Herald ถึง Immortal พร้อมค่าพลังพื้นฐานเลเวล 1 และ 25 อัปเดตอัตโนมัติทุกวัน">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="extra.css">
+</head>
+<body>
+  <nav class="topnav"></nav>
+  <header>
+    <h1>Dota 2 Tier List <span id="ver" class="badge">กำลังโหลด…</span></h1>
+    <p>ฮีโร่ตัวไหนชนะเยอะสุดในแรงก์ของคุณ · ข้อมูลเกมจริงจาก OpenDota อัปเดตทุกวัน</p>
+  </header>
+  <main>
+    <section class="controls">
+      <div class="row"><span class="lbl">แรงก์:</span><div id="brackets" class="chips"></div></div>
+      <div class="row"><span class="lbl">ค่าหลัก:</span><div id="attrs" class="chips"></div></div>
+      <div class="row"><span class="lbl">บทบาท:</span><div id="roles" class="chips"></div></div>
+      <div class="row"><span class="lbl">เรียงตาม:</span><div id="sorts" class="chips"></div>
+        <input id="search" type="search" placeholder="ค้นหาฮีโร่…"></div>
+    </section>
+    <section class="card">
+      <h2>อันดับฮีโร่ <small id="count"></small></h2>
+      <div class="scroll"><table>
+        <thead><tr><th>#</th><th>เทียร์</th><th>ฮีโร่</th><th>อัตราชนะ</th><th>เกมที่เล่น</th><th>อัตราเลือก</th><th>แข่งโปร<br><small>ชนะ / เลือก+แบน</small></th>
+          <th>DPS ตีธรรมดา<br><small>เลเวล 1 / 25</small></th><th>เลือด<br><small>เลเวล 1 / 25</small></th></tr></thead>
+        <tbody id="hero-body"></tbody></table></div>
+    </section>
+  </main>
+  <footer>
+    <p>เทียร์: S ≥ 53% · A ≥ 51.5% · B ≥ 49.5% · C ≥ 47.5% · D น้อยกว่านั้น (นับเฉพาะฮีโร่ที่มีเกมพอ) ·
+      ค่าพลังคิดจากค่าพื้นฐาน + ค่าสถานะที่โตตามเลเวล ไม่รวมไอเทม/สกิล/ทาเลนต์ · ข้อมูล: OpenDota (แรงก์ Immortal รวมอยู่ใน Divine+)</p>
+    <p>Dota 2 is a registered trademark of Valve Corporation. This site is not affiliated with or endorsed by Valve.</p>
+  </footer>
+  <script type="module" src="dota.js"></script>
+</body>
+</html>

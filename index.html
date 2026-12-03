@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoL Damage Ranking — จัดอันดับดาเมจแชมเปี้ยนตามแพตช์ล่าสุด</title>
+  <meta name="description" content="คำนวณและจัดอันดับดาเมจต่อวินาที (DPS) ของแชมเปี้ยน League of Legends ช่วงต้นเกม กลางเกม ท้ายเกม พร้อมบิลด์ไอเทมที่แรงที่สุด อัปเดตตามแพตช์ล่าสุดอัตโนมัติ">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="topnav"></nav>
+  <header>
+    <h1>LoL Damage Ranking <span id="patch" class="badge">กำลังโหลด…</span></h1>
+    <p>ใครตีแรงสุดในแพตช์นี้? คำนวณจากตัวเลขจริงของ Riot ทุกครั้งที่เปิดหน้าเว็บ</p>
+  </header>
+
+  <main>
+    <div class="notice">
+      <b>เวอร์ชันทดลอง:</b> คำนวณจากตีธรรมดา + ดาเมจสกิล Q/W/E/R (ตัวเลขจากไฟล์เกมแพตช์ปัจจุบัน)
+      ยังไม่รวมพาสซีฟแชมเปี้ยน, พาสซีฟไอเทม, รูน, ดาเมจตาม % เลือดเป้าหมาย และสกิลที่ยิงหลายครั้ง/ชาร์จ
+      <div id="spell-warn" class="warn" hidden></div>
+    </div>
+
+    <section class="controls">
+      <div id="phases" class="tabs"></div>
+      <div class="row"><span class="lbl">วัดจาก:</span><div id="metrics" class="chips"></div></div>
+      <div class="row"><span class="lbl">ตีใส่:</span><div id="targets" class="chips"></div></div>
+      <div class="row"><span class="lbl">คลาส:</span><div id="classes" class="chips"></div>
+        <input id="search" type="search" placeholder="ค้นหาแชมเปี้ยน…"></div>
+    </section>
+
+    <div id="status" class="status"></div>
+    <section id="detail" class="card" hidden></section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>อันดับแชมเปี้ยน <small id="count"></small></h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>#</th><th>แชมเปี้ยน</th><th id="col-score">ดาเมจ</th><th id="col-result">ผล</th><th>บิลด์ที่ดีที่สุด</th></tr></thead>
+            <tbody id="champ-body"></tbody>
+          </table>
+        </div>
+        <p class="hint">กดที่แชมเปี้ยนเพื่อดู 5 บิลด์ที่แรงที่สุด</p>
+      </section>
+
+      <section class="card">
+        <h2>ไอเทมที่เพิ่มดาเมจมากที่สุด</h2>
+        <p class="hint" id="item-scope"></p>
+        <table>
+          <thead><tr><th>#</th><th>ไอเทม</th><th>ราคา</th><th>+ดาเมจ</th><th>ต่อ 1000g</th></tr></thead>
+          <tbody id="item-body"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>วิธีคำนวณ: ดาเมจหลังเกราะ/ต้านเวท = ดาเมจ × 100 / (100 + ค่าป้องกันหลังเจาะ) ·
+      ตีธรรมดา = AD × (1 + คริ × (ดาเมจคริ − 1)) × ความเร็วโจมตี · สกิล DPS = ดาเมจสกิล ÷ คูลดาวน์ (ลดด้วย Ability Haste) ·
+      บิลด์หาด้วยการลองจับคู่ไอเทมอัตโนมัติ · ข้อมูล: Riot Data Dragon + CommunityDragon</p>
+    <p>LoL Damage Ranking isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone
+      officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are
+      trademarks or registered trademarks of Riot Games, Inc.</p>
+  </footer>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="nav.js"></script>
+</body>
+</html>

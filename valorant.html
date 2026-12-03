@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Valorant Strategy Planner — วางแผนเกม จำลองแมพ สกิล เส้นทางเดิน</title>
+  <meta name="description" content="วางแผนกลยุทธ์ Valorant บนแมพจำลอง วางสกิล กำหนดเวลา เส้นทางเดินของผู้เล่น และจำลองการปะทะกับบอทเพื่อทดสอบแผน">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="valorant.css">
+  <link rel="stylesheet" href="valorant-theme.css">
+</head>
+<body class="val">
+  <nav class="topnav"></nav>
+  <header class="vhero">
+    <div class="vh-text">
+      <span class="vh-kicker">VALORANT // STRATEGY PLANNER <span id="ver" class="vh-ver">กำลังโหลด…</span></span>
+      <h1 id="hero-title">วางแผนแมพ</h1>
+      <p>วางเอเจนต์ · วาดเส้นทางเดิน · วางสกิลตามเวลา · กดเล่นดูแผนเคลื่อนที่จริง หรือให้บอทจำลองการปะทะ</p>
+    </div>
+  </header>
+
+  <div id="match-bar" class="match-bar">
+    <a href="valorant-eco.html" class="back" id="bar-back"><span>←</span> กลับแผนแมตช์</a>
+    <span class="info"></span>
+    <span class="acts">
+      <span id="save-state" class="save-state"></span>
+      <button id="copy-prev" class="ghost" hidden>⧉ คัดลอกตาก่อนหน้า</button>
+      <button id="reset-draft" class="ghost" hidden>↺ วางใหม่จากดราฟ</button>
+      <button id="open-library" class="ghost">📂 แผนที่บันทึกไว้</button>
+      <button id="board-full" class="ghost">⛶ แมพเต็มจอ</button>
+      <button id="save-main" class="savebtn">บันทึก</button>
+    </span>
+  </div>
+  <dialog id="library" class="library"></dialog>
+  <main class="vp">
+    <aside class="panel left">
+      <label>แมพ <select id="map"></select></label>
+      <label class="inline"><input type="checkbox" id="show-callouts" checked> แสดงชื่อจุด (callouts)</label>
+
+      <h3>ทีม <small>เลือกฝั่งแล้วกดเอเจนต์เพื่อวาง</small></h3>
+      <div class="team-switch">
+        <button data-team="ally" class="on">ทีมเรา (บุก)</button>
+        <button data-team="enemy">ศัตรู (รับ)</button>
+      </div>
+      <input id="agent-search" type="search" placeholder="ค้นหาเอเจนต์…">
+      <div id="agents" class="agent-grid"></div>
+
+      <h3>บอทจำลอง</h3>
+      <button id="bot-place" class="wide">ให้บอทวางตำแหน่งฝั่งรับ</button>
+      <label>ระยะปะทะ (เมตร) <input id="sight" type="number" value="20" min="5" max="60"></label>
+      <button id="simulate" class="wide primary">จำลองการปะทะ 200 รอบ</button>
+    </aside>
+
+    <section class="board-wrap">
+      <div class="toolbar" id="tools">
+        <button data-tool="select" class="on" title="เลือก/ลาก (V)">🖐 เลือก/ลาก</button>
+        <button data-tool="path" title="วาดเส้นทาง (P)">〰 เส้นทาง</button>
+        <button data-tool="ability" title="วางสกิล (A)">✦ วางสกิล</button>
+        <button data-tool="erase" title="ลบ (E)">🗑 ลบ</button>
+        <span class="sep"></span>
+        <button id="undo" title="ย้อนกลับ (Ctrl+Z)">↶</button>
+        <button id="clear" title="ล้างทั้งหมด">ล้าง</button>
+        <button id="save">บันทึก</button>
+        <button id="export">ส่งออก</button>
+        <label class="file-btn">นำเข้า<input type="file" id="import" accept=".json" hidden></label>
+      </div>
+      <div id="hint" class="hint-bar"></div>
+      <svg id="board" viewBox="0 0 1000 1000"></svg>
+      <div class="timeline">
+        <button id="play">▶</button>
+        <input id="time" type="range" min="0" max="100" step="0.1" value="0">
+        <span id="clock">1:40</span>
+        <select id="speed"><option value="1">1x</option><option value="2" selected>2x</option><option value="4">4x</option></select>
+      </div>
+    </section>
+
+    <aside class="panel right">
+      <h3>สกิลของตัวที่เลือก</h3>
+      <div id="abilities" class="abilities"><p class="hint">เลือกเอเจนต์บนแมพก่อน</p></div>
+      <h3>รายละเอียด</h3>
+      <div id="props"><p class="hint">คลิกตัวละครหรือสกิลบนแมพเพื่อตั้งเวลา</p></div>
+      <h3>ผลจำลอง</h3>
+      <div id="sim-result"><p class="hint">กด "จำลองการปะทะ" เพื่อทดสอบแผน</p></div>
+      <div id="sim-log" class="log"></div>
+    </aside>
+  </main>
+
+  <footer>
+    <p>ข้อจำกัด: ยังไม่มีข้อมูลกำแพงของแมพ ระบบจึงถือว่าเห็นกันเมื่ออยู่ในระยะปะทะและไม่มีควัน/กำแพงสกิลบัง
+      ผลปะทะเป็นการประมาณ (คนถือมุมได้เปรียบ, คนโดนแฟลชแพ้, ฝั่งที่มีคนมากกว่าได้เปรียบ) ใช้ทดสอบไอเดีย ไม่ใช่ทำนายผลจริง ·
+      ความเร็ววิ่ง 6.75 ม./วิ · ข้อมูล: valorant-api.com</p>
+    <p>This planner isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially
+      involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or
+      registered trademarks of Riot Games, Inc.</p>
+  </footer>
+  <script type="module" src="valorant.js"></script>
+  <script type="module" src="nav.js"></script>
+</body>
+</html>

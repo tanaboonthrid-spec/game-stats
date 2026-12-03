@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Valorant look for the map planner (scoped to body.val)
+   red #ff4655 · off-white #ece8e1 · deep navy #0f1923
+   ========================================================================== */
+body.val {
+  --v-red: #ff4655; --v-red-d: #bd3944; --v-white: #ece8e1; --v-navy: #0f1923; --v-navy-2: #16232f; --v-navy-3: #1f2e3c;
+  --v-line: #2b3c4c; --v-teal: #2fd3a6; --v-muted: #8a9aa8;
+  --bg: var(--v-navy); --card: var(--v-navy-2); --line: var(--v-line); --text: var(--v-white); --muted: var(--v-muted); --accent: var(--v-red);
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(255,70,85,.12), transparent 60%),
+    linear-gradient(180deg, #0b131b, var(--v-navy) 400px);
+  color: var(--v-white);
+}
+.val .topnav a.on { border-color: var(--v-red); background: rgba(255,70,85,.12); }
+
+/* ---------- hero ---------- */
+.val .vhero { position: relative; max-width: 1500px; margin: 14px auto 0; padding: 26px 26px 22px; min-height: 140px; overflow: hidden;
+  background: linear-gradient(90deg, rgba(15,25,35,.97) 0%, rgba(15,25,35,.8) 45%, rgba(15,25,35,.35) 100%), var(--hero, none) center 40% / cover no-repeat;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%); border-left: 4px solid var(--v-red); }
+.val .vhero::after { content: ''; position: absolute; right: 26px; bottom: 18px; width: 120px; height: 3px; background: var(--v-red); box-shadow: 0 0 16px var(--v-red); }
+.vh-kicker { font-size: 12px; letter-spacing: .25em; color: var(--v-red); font-weight: 800; display: flex; align-items: center; gap: 10px; }
+.vh-ver { letter-spacing: .05em; color: var(--v-muted); font-weight: 600; border: 1px solid var(--v-line); padding: 1px 8px; }
+.val .vhero h1 { color: var(--v-white); font-size: clamp(30px, 5vw, 46px); font-weight: 900; letter-spacing: .02em; margin: 6px 0 2px; text-transform: uppercase; }
+.val .vhero h1 small { font-size: 14px; font-weight: 600; letter-spacing: .1em; color: var(--v-muted); margin-left: 10px; text-transform: none; }
+.val .vhero p { color: #b9c3cc; margin: 0; max-width: 720px; }
+
+/* ---------- action bar ---------- */
+.val .match-bar { max-width: 1500px; margin: 12px auto 14px; padding: 10px 12px; gap: 10px; background: var(--v-navy-2); border: 1px solid var(--v-line);
+  border-radius: 0; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.val .match-bar .back { border: 1px solid var(--v-line); border-radius: 0; background: var(--v-navy); color: var(--v-white); font-weight: 700; padding: 8px 14px; }
+.val .match-bar .back span { color: var(--v-red); }
+.val .match-bar .back:hover { border-color: var(--v-red); }
+.val .match-bar .info { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.chipx { padding: 4px 10px; background: var(--v-navy-3); font-size: 13px; font-weight: 700; letter-spacing: .03em; }
+.chipx.big { background: var(--v-white); color: var(--v-navy); font-size: 15px; }
+.chipx.side.atk { background: rgba(255,159,67,.18); color: #ffb366; } .chipx.side.def { background: rgba(111,179,255,.16); color: #8cc4ff; }
+.val .path { display: inline-flex; gap: 3px; margin-left: 4px; }
+.pill { font-style: normal; font-size: 11px; font-weight: 800; padding: 3px 7px; }
+.pill.W { background: rgba(47,211,166,.18); color: var(--v-teal); } .pill.L { background: rgba(255,70,85,.18); color: var(--v-red); } .pill.s { background: var(--v-navy-3); color: var(--v-muted); }
+.val .ghost { background: transparent; color: var(--v-white); border: 1px solid var(--v-line); padding: 7px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.val .ghost:hover { border-color: var(--v-white); }
+.val .savebtn { background: var(--v-red); color: #fff; border-radius: 0; padding: 9px 22px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, 100% 70%, calc(100% - 10px) 100%, 0 100%); }
+.val .savebtn:hover { background: #ff5c69; filter: none; }
+.val .save-state { color: var(--v-muted); }
+.val .save-state:not(:empty)::before { content: '●'; color: var(--v-teal); margin-right: 5px; font-size: 9px; vertical-align: middle; }
+
+/* ---------- panels ---------- */
+.val .vp { max-width: 1500px; }
+.val .panel { background: var(--v-navy-2); border: 1px solid var(--v-line); border-radius: 0; padding: 14px;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+.val .panel h3 { font-size: 14px; letter-spacing: .02em; text-transform: uppercase; color: var(--v-white); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.val .panel h3::before { content: ''; width: 10px; height: 2px; background: var(--v-red); }
+.val .panel h3 small { letter-spacing: 0; text-transform: none; width: 100%; padding-left: 18px; }
+.val .panel label { color: var(--v-muted); }
+.val .panel select, .val .panel input[type=number], .val .panel input[type=search] { background: var(--v-navy); border-color: var(--v-line); border-radius: 0; padding: 8px; }
+.val .panel select:focus, .val .panel input:focus { outline: none; border-color: var(--v-red); }
+.val .panel button, .val .team-switch button { border-radius: 0; background: var(--v-navy); border-color: var(--v-line); font-weight: 600; }
+.val .team-switch { gap: 0; }
+.val .team-switch button { padding: 9px 6px; }
+.val .team-switch button.on[data-team=ally] { background: rgba(47,211,166,.16); border-color: var(--v-teal); color: var(--v-teal); }
+.val .team-switch button.on[data-team=enemy] { background: rgba(255,70,85,.16); border-color: var(--v-red); color: var(--v-red); }
+.val .agent-grid { gap: 6px; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); }
+.val .agent-grid button { padding: 0; background: var(--v-navy-3); border: 1px solid transparent; transition: transform .1s, border-color .1s; }
+.val .agent-grid button:hover { border-color: var(--v-white); transform: translateY(-2px); }
+.val .agent-grid button.on { border-color: var(--v-red); box-shadow: 0 0 0 2px rgba(255,70,85,.4); }
+.val .panel button.primary { background: var(--v-red); border: 0; letter-spacing: .06em; text-transform: uppercase; font-weight: 900; padding: 11px;
+  clip-path: polygon(0 0, 100% 0, 100% 70%, calc(100% - 10px) 100%, 0 100%); }
+.val .panel.right .hint { display: flex; gap: 8px; align-items: center; padding: 10px; background: var(--v-navy); border: 1px dashed var(--v-line); }
+.val .panel.right .hint::before { content: '◇'; color: var(--v-red); }
+.val .abilities button { border-radius: 0; background: var(--v-navy); }
+.val .abilities button.on { border-color: var(--v-red); background: rgba(255,70,85,.1); }
+.val .abilities img { background: var(--v-navy-3); padding: 2px; }
+.val .result-big { color: var(--v-red); font-size: 30px; font-weight: 900; }
+.val .log div { border-color: var(--v-navy-3); }
+
+/* ---------- toolbar ---------- */
+.val .toolbar { gap: 0; background: var(--v-navy-2); border: 1px solid var(--v-line); padding: 4px; }
+.val .toolbar button, .val .toolbar .file-btn { border: 0; border-radius: 0; background: transparent; padding: 8px 12px; font-weight: 600; color: #c6cfd6; position: relative; }
+.val .toolbar button:hover, .val .toolbar .file-btn:hover { color: #fff; background: var(--v-navy-3); }
+.val .toolbar button.on { background: var(--v-navy-3); color: #fff; }
+.val .toolbar button.on::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; background: var(--v-red); }
+.val .toolbar .sep { border-left: 1px solid var(--v-line); margin: 4px 6px; flex: 1; }
+.val .hint-bar { color: var(--v-teal); padding-left: 2px; }
+
+/* ---------- board ---------- */
+.val #board { border-radius: 0; border: 1px solid var(--v-line);
+  background:
+    linear-gradient(rgba(236,232,225,.035) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(236,232,225,.035) 1px, transparent 1px) 0 0 / 40px 40px,
+    radial-gradient(circle at 50% 45%, #1c2b3a, #0b141c 75%);
+  box-shadow: inset 0 0 80px rgba(0,0,0,.6), 0 10px 30px rgba(0,0,0,.35); }
+.val #board image.mapimg { filter: drop-shadow(0 0 14px rgba(0,0,0,.8)) sepia(.35) hue-rotate(160deg) saturate(.9) brightness(.92) contrast(1.08); }
+.val #board .callout { fill: #f5f1ea; stroke: #0b141c; opacity: .9; font-weight: 700; }
+.val #board .token.ally circle.ring { stroke: var(--v-teal); filter: drop-shadow(0 0 4px rgba(47,211,166,.9)); }
+.val #board .token.enemy circle.ring { stroke: var(--v-red); filter: drop-shadow(0 0 4px rgba(255,70,85,.9)); }
+.val #board .path.ally { stroke: var(--v-teal); } .val #board .path.enemy { stroke: var(--v-red); }
+
+/* ---------- timeline ---------- */
+.val .timeline { background: var(--v-navy-2); border: 1px solid var(--v-line); padding: 8px 10px; gap: 12px; }
+.val .timeline button#play { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--v-red); color: #fff; font-size: 16px; box-shadow: 0 0 14px rgba(255,70,85,.5); }
+.val .timeline input[type=range] { accent-color: var(--v-red); }
+.val #clock { color: var(--v-white); font-size: 22px; font-weight: 900; letter-spacing: .05em; min-width: 64px; }
+.val .timeline select { border-radius: 0; background: var(--v-navy); }
+
+/* ---------- dialogs ---------- */
+.val .library { border-radius: 0; border-color: var(--v-red); background: var(--v-navy-2); }
+.val .lib-list li { border-radius: 0; background: var(--v-navy); }
+.val .lib-save input { border-radius: 0; }
+
+.val footer { color: #6e7e8b; }
+
+@media (max-width: 640px) {
+  .val .vhero { margin: 8px 10px 0; padding: 18px 16px; }
+  .val .match-bar { margin: 10px; }
+  .val .match-bar .acts { width: 100%; justify-content: flex-end; }
+  .val .toolbar button { padding: 7px 8px; }
+}
+
+/* ---------- CS2 variant: orange (T) / steel blue (CT) ---------- */
+body.val.cs2 { --v-red: #f0a030; --v-teal: #6fa8ff;
+  background: radial-gradient(1200px 500px at 85% -10%, rgba(240,160,48,.12), transparent 60%), linear-gradient(180deg, #0d1217, #11171d 400px); }
+.cs2 .vhero h1 small { text-transform: none; }
+.cs2 .savebtn { color: #1b1206; }
+.cs2 .savebtn:hover { background: #ffb547; }
+.cs2 .timeline button#play { color: #1b1206; }
+.cs2 #board image.mapimg { filter: drop-shadow(0 0 14px rgba(0,0,0,.8)) brightness(.95); }
+.cs2 .team-switch button.on[data-team=ally] { background: rgba(111,168,255,.16); border-color: var(--v-teal); color: var(--v-teal); }

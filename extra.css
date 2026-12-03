@@ -1,0 +1,27 @@
+/* TFT + Dota pages */
+.mini { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 2px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+.wide-input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; margin-bottom: 8px; }
+.desc { color: var(--text); white-space: pre-line; font-size: 13px; }
+.team-icons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.tunit { background: none; border: none; color: var(--text); cursor: pointer; padding: 0; text-align: center; }
+.tunit img { width: 100%; max-width: 52px; border: 2px solid; border-radius: 8px; }
+.tunit small { display: block; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trait { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 4px; opacity: .6; }
+.trait.active { opacity: 1; border-color: var(--accent); background: #2a2414; }
+.trait img { width: 20px; height: 20px; }
+.trait small { width: 100%; color: var(--muted); }
+.trait .hit { color: var(--accent); font-weight: 700; }
+.good { color: #2fd3a6; } .bad { color: #ff4655; }
+.champ img.wide-img { width: 64px; height: 36px; object-fit: cover; }
+.tier { display: inline-block; width: 26px; text-align: center; border-radius: 5px; font-weight: 800; color: #111; }
+.tS { background: #ff7f7f; } .tA { background: #ffbf7f; } .tB { background: #ffdf7f; } .tC { background: #bfff7f; } .tD { background: #7fbfff; } .t- { background: #444; color: #aaa; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .champ img.wide-img { width: 44px; height: 25px; }
+  .team-icons { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .trait { font-size: 13px; }
+  .tier { width: 22px; }
+}
+
+header p a { color: var(--accent2); }

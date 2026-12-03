@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS2 Valorant Economy Planner — วางแผนเงินแต่ละรอบ แพ้/ชนะ ซื้ออะไร</title>
+  <meta name="description" content="วางแผนเศรษฐกิจ Valorant ทีละรอบ บันทึกแพ้ชนะ ดูเงินคงเหลือ ฝ่ายตรงข้ามน่าจะซื้ออะไร และแผนผังต้นไม้ว่ารอบต่อไปชนะหรือแพ้ควรทำอะไร">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="valorant-eco.css">
+</head>
+<body>
+  <nav class="topnav"></nav>
+  <header>
+    <h1>CS2 แบน/พิก & แผนแมตช์ <span id="ver" class="badge">ราคาจากเกม</span></h1>
+    <p>เลือก Bo1/Bo3/Bo5 → เป่ายิ้งฉุบ → แบน/พิกแมพแบบงานแข่ง CS2 → เลือกบทบาทผู้เล่นแต่ละแมพ → ไทม์ไลน์และแผนผังชนะ/แพ้ทุกรอบ (T/CT) แก้เงินและปืนได้ กดเข้าไปวางแผนบนเรดาร์ของแต่ละตาได้</p>
+  </header>
+
+  <main>
+    <!-- Step 1: draft -->
+    <section id="draft-view" hidden>
+      <div class="steps"><span class="on">1. ดราฟ</span><button id="go-plan" class="linklike" hidden>2. แผนแมตช์</button></div>
+
+      <div class="draft-top">
+        <section class="card">
+          <h2>รูปแบบแมตช์</h2>
+          <div class="chips" id="format"></div>
+          <p class="hint" id="format-hint"></p>
+        </section>
+        <section class="card">
+          <h2>เป่ายิ้งฉุบ <small>ผู้ชนะเลือกว่าจะเป็นทีม A (แบนก่อน) หรือทีม B</small></h2>
+          <div class="chips" id="rps"></div>
+          <div class="chips" id="team-ab"></div>
+          <p class="hint" id="rps-hint"></p>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>แมพพูล <small id="pool-hint"></small></h2>
+        <div id="pool" class="map-pick"></div>
+      </section>
+
+      <section class="card" id="veto-card">
+        <h2>แบน / พิกแมพ <small>แบบงานแข่ง Valve/ESL · แมพตัดสินเลือกฝั่งด้วยรอบมีด</small> <button id="veto-undo" class="mini">ย้อน 1 ขั้น</button> <button id="veto-bot" class="mini">ให้บอทเลือกแทนศัตรู</button></h2>
+        <ol id="veto-log" class="stepper"></ol>
+        <div id="veto-now" class="veto-now"></div>
+        <h3 class="vsec">แมพที่จะเล่น</h3>
+        <div id="veto-games" class="vgames"></div>
+        <h3 class="vsec" id="veto-left-title">แมพที่เหลือ</h3>
+        <div id="veto-maps" class="vopts"></div>
+        <h3 class="vsec">แมพที่ถูกแบน</h3>
+        <div id="veto-bans" class="vbans"></div>
+      </section>
+
+      <section class="card" id="teams-card">
+        <h2>บทบาทผู้เล่นแต่ละแมพ <small>เลือก 5 บทบาทของทีมเราและศัตรู (ใช้จัดปืนและวางตำแหน่งอัตโนมัติ)</small></h2>
+        <div class="chips game-tabs" id="draft-games"></div>
+        <div class="draft-teams">
+          <section class="team-pick ally" data-pick="ally"><h3>ผู้เล่นทีมเรา <small id="ally-count"></small></h3><div class="slots" id="slots-ally"></div></section>
+          <section class="team-pick enemy" data-pick="enemy"><h3>ฝั่งตรงข้าม <small id="enemy-count"></small> <button class="mini" id="random-enemy">สุ่ม</button></h3><div class="slots" id="slots-enemy"></div></section>
+        </div>
+        <div class="row-btns"><button class="mini" id="copy-team">คัดลอกทีมจากแมพก่อนหน้า</button></div>
+        <h3>บทบาท <small id="pick-hint"></small></h3>
+        <div class="chips" id="role-filter"></div>
+        <div id="agent-pick" class="agent-pick"></div>
+      </section>
+
+      <div class="draft-go"><button id="start-plan" class="primary" disabled>เริ่มวางแผนแมตช์ →</button></div>
+    </section>
+
+    <!-- Step 2: match plan -->
+    <section id="plan-view" hidden>
+      <div class="steps"><button id="edit-draft" class="linklike">1. ดราฟ (แก้)</button><span class="on">2. แผนแมตช์</span></div>
+      <div class="series-bar"><div class="chips game-tabs" id="game-tabs"></div><div id="series-score" class="series-score"></div></div>
+
+      <div class="match-head">
+        <div class="card side-team ally"><h3>ผู้เล่นทีมเรา</h3><div id="head-ally" class="head-agents"></div></div>
+        <div class="card map-card" id="map-card"></div>
+        <div class="card side-team enemy"><h3>ฝั่งตรงข้าม</h3><div id="head-enemy" class="head-agents"></div></div>
+      </div>
+
+      <section class="card now" id="now"></section>
+
+      <section class="card">
+        <h2>ไทม์ไลน์ทั้งแมตช์ <small>รอบที่เล่นแล้ว + รอบที่วางแผน/คาดการณ์จนจบแมตช์ · กดรอบเพื่อแก้เงิน/การซื้อ/ผล</small></h2>
+        <div class="timeline-wrap"><div id="timeline" class="tl"></div></div>
+        <p class="hint">ผลทึบ = เล่นแล้ว · ขอบทึบ = วางแผนไว้ · เส้นประ = ระบบคาดการณ์ (ซื้อดีกว่าชนะ, ซื้อเท่ากันสลับแพ้ชนะ)</p>
+      </section>
+
+      <section class="card tree-card" id="tree-card">
+        <div class="tree-bar">
+          <h2>แผนผังการตัดสินใจ <small id="tree-from"></small></h2>
+          <div class="tree-tools">
+            <label>แสดง <select id="depth"><option value="full">ทั้งแมตช์ (ตาแรก → ตาสุดท้าย)</option><option value="2">ล่วงหน้า 2 รอบ</option><option value="3">ล่วงหน้า 3 รอบ</option><option value="4">ล่วงหน้า 4 รอบ</option><option value="5">ล่วงหน้า 5 รอบ</option><option value="6">ล่วงหน้า 6 รอบ</option></select></label>
+            <button id="focus-next" class="mini">ไปรอบถัดไป</button>
+            <button id="zoom-out" class="mini" title="ซูมออก">−</button><span id="zoom-val" class="zoom-val">100%</span><button id="zoom-in" class="mini" title="ซูมเข้า">+</button>
+            <button id="zoom-fit" class="mini">พอดีจอ</button>
+            <button id="tree-root-reset" class="mini" hidden>กลับรอบถัดไป</button>
+            <button id="fullscreen" class="mini">⛶ เต็มจอ</button>
+            <a class="mini libbtn" href="cs2.html?library=1">📂 แผนแมพที่บันทึกไว้</a>
+          </div>
+        </div>
+        <div class="tree-viewport" id="tree-viewport"><div class="tree tree-canvas" id="tree"></div></div>
+        <p class="hint">ลูกกลิ้งเมาส์ = ซูมเข้า/ออก · ลากพื้นที่ว่าง = เลื่อน · มือถือใช้สองนิ้วซูม · กดกล่องเพื่อแก้เงิน/การซื้อ/แผน · + ดูต่อ = แตกกิ่งอีกผลจนจบแมพ · − = ย่อกิ่ง · ✓ = บันทึกผลตามเส้นทาง · 🗺 = มีแผนแมพ</p>
+      </section>
+
+      <section class="card">
+        <h2>ประวัติรอบ <small id="hist-info"></small> <button id="reset" class="mini">เริ่มแมพนี้ใหม่</button></h2>
+        <div class="scroll"><table class="hist">
+          <thead><tr><th>รอบ</th><th>ฝั่ง</th><th>สกอร์</th><th>เงินเรา<br><small>ก่อนซื้อ</small></th><th>เราซื้อ</th>
+            <th>ศัตรู (คาด)</th><th>ผล</th><th>เงินเราหลังรอบ</th><th>บันทึก</th><th></th></tr></thead>
+          <tbody id="hist"></tbody></table></div>
+      </section>
+
+      <div class="two">
+        <section class="card">
+          <h2>คลังแผนตามสถานการณ์ <small>แก้ข้อความได้ ใช้ในแผนผังอัตโนมัติ</small></h2>
+          <div id="plans"></div>
+        </section>
+        <details class="card settings">
+          <summary>ตั้งค่าเศรษฐกิจและสมมติฐาน</summary>
+          <div id="settings"></div>
+          <button id="rules-reset" class="mini">คืนค่าเริ่มต้น</button>
+        </details>
+      </div>
+    </section>
+
+    <!-- round editor -->
+    <dialog id="editor" class="editor"></dialog>
+  </main>
+
+  <footer>
+    <p>เงินคิดเป็นค่าเฉลี่ยต่อคน · ชนะ +$3,250 · แพ้ $1,400–3,400 (ขั้นเงินแพ้ +1 เมื่อแพ้ −1 เมื่อชนะ เริ่มขั้น 1 ทุกครึ่ง) · ฆ่า +$300 · วาง C4 แล้วแพ้ +$800 · เงินสูงสุด $16,000 · รอบ 1 และ 13 เริ่ม $800 · โอเวอร์ไทม์ MR3 เงิน $12,500 ต้นครึ่ง (ค่าเหล่านี้แก้ได้ในตั้งค่า) · ราคาปืนอยู่ใน cs2-game.js · เรดาร์แมพจาก MurkyYT/cs2-map-icons (อัปเดตตามเกมอัตโนมัติ)</p>
+    <p>Counter-Strike 2 is a trademark of Valve Corporation. This site is not affiliated with or endorsed by Valve.</p>
+  </footer>
+  <script type="module" src="cs2-game.js"></script>
+  <script type="module" src="valorant-eco.js"></script>
+  <script type="module" src="nav.js"></script>
+</body>
+</html>
