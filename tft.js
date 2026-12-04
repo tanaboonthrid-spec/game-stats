@@ -130,6 +130,9 @@ $('#item-search').addEventListener('input', e => { state.itemQ = e.target.value;
 renderNav('tft');
 fetch('data/tft.json').then(r => r.json()).then(d => {
   data = d;
+  // drop units saved from an older set (they would fill the 10 slots invisibly)
+  state.team = state.team.filter(id => d.champions.some(u => u.id === id));
+  localStorage.setItem('tft-team', JSON.stringify(state.team));
   $('#ver').textContent = d.partial ? `เซ็ต ${d.set} · รายชื่อยูนิตล่าสุด` : `เซ็ต ${d.set}`;
   if (d.partial) {
     const n = document.querySelector('.notice');

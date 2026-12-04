@@ -75,7 +75,9 @@ function seriesScore() {
 
 // ---------- render switch ----------
 function render() {
-  const showDraft = !draftDone() || state.editing;
+  // stay on the draft until the user presses "start" (older saves that were already planning count as started)
+  if (S().started === undefined) S().started = draftDone();
+  const showDraft = !draftDone() || state.editing || !S().started;
   $('#draft-view').hidden = !showDraft;
   $('#plan-view').hidden = showDraft;
   if (showDraft) { renderDraft(); return; }
@@ -709,7 +711,14 @@ function openEditor(key) {
   if (catalog) updateLoadoutCosts();
 }
 
-$('#editor').addEventListener('input', e => { if (e.target.closest('.lo-table')) updateLoadoutCosts(); });
+$('#editor').addEventListener('input', e => {
+  // changing the team money sets every player's money to it
+  if (e.target.name === 'credits' && catalog) {
+    const v = e.target.value || e.target.placeholder.replace(/[^\d]/g, '');
+    document.querySelectorAll('#editor .lo-money').forEach(i => (i.value = v));
+  }
+  if (e.target.closest('.lo-table') || e.target.name === 'credits') updateLoadoutCosts();
+});
 $('#editor').addEventListener('change', e => { if (e.target.closest('.lo-table')) updateLoadoutCosts(); });
 $('#editor').addEventListener('click', e => {
   if (e.target === $('#editor')) { $('#editor').close(); return; } // click on the backdrop
@@ -832,7 +841,7 @@ function pickAgent(id) {
   save(); render();
 }
 
-function resetSeries() { S().choices = []; S().teams = []; state.games = []; state.gameIdx = 0; }
+function resetSeries() { S().choices = []; S().teams = []; S().started = false; state.games = []; state.gameIdx = 0; }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -868,7 +877,7 @@ document.addEventListener('click', e => {
     save(); render();
   }
   else if (b.id === 'copy-team') { const prev = team(state.draftGame - 1); S().teams[state.draftGame] = { ally: [...prev.ally], enemy: [...prev.enemy] }; save(); render(); }
-  else if (b.id === 'start-plan' || b.id === 'go-plan') { state.editing = false; view.fitted = false; save(); render(); scrollTo({ top: 0 }); }
+  else if (b.id === 'start-plan' || b.id === 'go-plan') { S().started = true; state.editing = false; view.fitted = false; save(); render(); scrollTo({ top: 0 }); }
   else if (b.id === 'edit-draft') { state.editing = true; render(); }
   else if (b.dataset.game) { state.gameIdx = +b.dataset.game; state.treeRoot = null; view.fitted = false; save(); render(); }
   else if (b.dataset.edit !== undefined) openEditor(b.dataset.edit);

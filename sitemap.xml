@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://tanaboonthrid-spec.github.io/game-stats/about.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://tanaboonthrid-spec.github.io/game-stats/cs2-eco.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://tanaboonthrid-spec.github.io/game-stats/cs2.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://tanaboonthrid-spec.github.io/game-stats/dota.html</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://tanaboonthrid-spec.github.io/game-stats/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://tanaboonthrid-spec.github.io/game-stats/privacy.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://tanaboonthrid-spec.github.io/game-stats/team.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://tanaboonthrid-spec.github.io/game-stats/tft.html</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://tanaboonthrid-spec.github.io/game-stats/valorant-eco.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://tanaboonthrid-spec.github.io/game-stats/valorant.html</loc><changefreq>weekly</changefreq></url>
+</urlset>
