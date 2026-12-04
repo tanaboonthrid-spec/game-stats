@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dota 2 Tier List — อัตราชนะฮีโร่ตามแรงก์ แพตช์ล่าสุด</title>
+  <title>Dota 2 — Tier list, ค้นหาผู้เล่น, ตัวแก้ทาง | Game Stats</title>
   <meta name="description" content="จัดอันดับฮีโร่ Dota 2 ตามอัตราชนะแยกแรงก์ Herald ถึง Immortal พร้อมค่าพลังพื้นฐานเลเวล 1 และ 25 อัปเดตอัตโนมัติทุกวัน">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="extra.css">
@@ -11,10 +11,37 @@
 <body>
   <nav class="topnav"></nav>
   <header>
-    <h1>Dota 2 Tier List <span id="ver" class="badge">กำลังโหลด…</span></h1>
-    <p>ฮีโร่ตัวไหนชนะเยอะสุดในแรงก์ของคุณ · ข้อมูลเกมจริงจาก OpenDota อัปเดตทุกวัน</p>
+    <h1>Dota 2 <span id="ver" class="badge">กำลังโหลด…</span></h1>
+    <p>Tier list อัตราชนะตามแรงก์ · ค้นหาสถิติผู้เล่น · ตัวแก้ทาง — ข้อมูลเกมจริงจาก OpenDota</p>
   </header>
   <main>
+    <div class="tabs dtabs" id="dtabs">
+      <button class="tab on" data-tab="tier">Tier list<small>อัตราชนะฮีโร่ตามแรงก์</small></button>
+      <button class="tab" data-tab="player">ค้นหาผู้เล่น<small>แรงก์ ประวัติแมตช์ ฮีโร่ที่เล่น</small></button>
+      <button class="tab" data-tab="counter">ตัวแก้ทาง<small>เจอฮีโร่นี้ควรเลือกอะไร</small></button>
+    </div>
+
+    <section id="tab-player" hidden>
+      <div class="card">
+        <h2>ค้นหาผู้เล่น <small>ชื่อในเกม, Steam32 ID หรือลิงก์ Dotabuff / OpenDota / STRATZ</small></h2>
+        <form id="player-form" class="pform"><input id="player-q" type="search" placeholder="เช่น Miracle- หรือ 105248644" autocomplete="off">
+          <button class="btn-go">ค้นหา</button></form>
+        <div id="player-recent" class="chips"></div>
+        <p class="hint">ต้องเปิด "Expose Public Match Data" ในการตั้งค่า Dota 2 ก่อน ถึงจะเห็นประวัติแมตช์ · ข้อมูลจาก OpenDota</p>
+      </div>
+      <div id="player-out"></div>
+    </section>
+
+    <section id="tab-counter" hidden>
+      <div class="card">
+        <h2>ตัวแก้ทาง <small>เลือกฮีโร่ฝั่งศัตรู แล้วดูว่าฮีโร่ไหนชนะทาง/แพ้ทาง</small></h2>
+        <input id="counter-q" type="search" placeholder="ค้นหาฮีโร่…" class="wide-input">
+        <div id="counter-pick" class="hero-pick"></div>
+      </div>
+      <div id="counter-out"></div>
+    </section>
+
+    <div id="tab-tier">
     <section class="controls">
       <div class="row"><span class="lbl">แรงก์:</span><div id="brackets" class="chips"></div></div>
       <div class="row"><span class="lbl">ค่าหลัก:</span><div id="attrs" class="chips"></div></div>
@@ -29,6 +56,7 @@
           <th>DPS ตีธรรมดา<br><small>เลเวล 1 / 25</small></th><th>เลือด<br><small>เลเวล 1 / 25</small></th></tr></thead>
         <tbody id="hero-body"></tbody></table></div>
     </section>
+    </div>
   </main>
   <footer>
     <p>เทียร์: S ≥ 53% · A ≥ 51.5% · B ≥ 49.5% · C ≥ 47.5% · D น้อยกว่านั้น (นับเฉพาะฮีโร่ที่มีเกมพอ) ·
@@ -36,5 +64,6 @@
     <p>Dota 2 is a registered trademark of Valve Corporation. This site is not affiliated with or endorsed by Valve.</p>
   </footer>
   <script type="module" src="dota.js"></script>
+  <script type="module" src="dota-tools.js"></script>
 </body>
 </html>

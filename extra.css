@@ -25,3 +25,37 @@
 }
 
 header p a { color: var(--accent2); }
+
+/* ---------- Dota 2: tabs, player lookup, counters ---------- */
+.dtabs { margin-bottom: 14px; }
+.pform { display: flex; gap: 8px; margin-bottom: 8px; }
+.pform input { flex: 1; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 16px; }
+.btn-go { background: var(--accent); color: #1b1608; border: 0; border-radius: 8px; padding: 0 22px; font: inherit; font-weight: 800; cursor: pointer; }
+.presults { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.presult { display: grid; grid-template-columns: 44px 1fr; gap: 2px 10px; align-items: center; text-align: left; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px; color: var(--text); cursor: pointer; font: inherit; }
+.presult:hover { border-color: var(--accent); }
+.presult img { width: 44px; height: 44px; border-radius: 6px; grid-row: span 2; }
+.presult small { color: var(--muted); font-size: 12px; }
+.pcard { display: flex; gap: 16px; align-items: center; }
+.pav { width: 84px; height: 84px; border-radius: 10px; }
+.pcard h2 { margin: 0 0 4px; font-size: 24px; }
+.pstats { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+.medal { background: #2a2414; color: var(--accent); border: 1px solid #5c4d1c; border-radius: 99px; padding: 2px 12px; font-weight: 800; }
+.hico { width: 48px; height: 27px; object-fit: cover; border-radius: 4px; }
+.hero-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; max-height: 420px; overflow: auto; }
+.hpick { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px; cursor: pointer; color: var(--text); font: inherit; }
+.hpick:hover { border-color: var(--accent); }
+.hpick img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 5px; display: block; }
+.hpick small { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctitle { display: flex; gap: 14px; align-items: center; }
+.ctitle img { width: 128px; border-radius: 8px; }
+.ctitle h2 { margin: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid2 > * { min-width: 0; }
+.wrbar { position: relative; height: 22px; background: #0d1426; border-radius: 6px; overflow: hidden; min-width: 120px; }
+.wrbar div { height: 100%; opacity: .35; } .wrbar.good div { background: #2fd3a6; } .wrbar.bad div { background: #ff4655; }
+.wrbar b { position: absolute; left: 8px; top: 2px; font-size: 13px; }
+@media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .pcard { flex-direction: column; align-items: flex-start; } .ctitle img { width: 90px; } }
+.pcard a, .ctitle a { color: var(--accent2); }
