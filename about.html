@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เกี่ยวกับเรา — Game Stats</title>
+  <meta name="description" content="Game Stats เครื่องมือฟรีภาษาไทยสำหรับ LoL, TFT, Dota 2, Valorant และ CS2: จัดอันดับดาเมจ จัดทีม วางแผนแมตช์ และเงินรายรอบ">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <nav class="topnav"></nav>
+  <main class="doc">
+    <h1>เกี่ยวกับ Game Stats</h1>
+    <p>Game Stats คือชุดเครื่องมือ<b>ฟรี ภาษาไทย</b> สำหรับคนเล่นเกมจริงจังและทีมที่ซ้อมแข่ง ไม่ต้องสมัคร ไม่ต้องล็อกอิน
+      ข้อมูลเกมอัปเดตตามแพตช์อัตโนมัติทุกวัน</p>
+
+    <h2>มีอะไรบ้าง</h2>
+    <div class="cards">
+      <a class="card link" href="index.html"><b>LoL จัดอันดับดาเมจ</b><span>ใครแรงสุดตอนมีของ 0–5 ชิ้น พร้อมบิลด์ที่แรงที่สุด</span></a>
+      <a class="card link" href="team.html"><b>LoL จัดทีม 5v5</b><span>เทียบทีมเรากับศัตรู โอกาสชนะไฟต์ทีมตามจำนวนไอเทม</span></a>
+      <a class="card link" href="tft.html"><b>TFT</b><span>ยูนิตตามดาว จัดทีมดูเทรตที่ติด สูตรไอเทม</span></a>
+      <a class="card link" href="dota.html"><b>Dota 2</b><span>Tier list อัตราชนะจริงแยกแรงก์</span></a>
+      <a class="card link" href="valorant-eco.html"><b>Valorant แผนแมตช์</b><span>แบน/พิก ดราฟ เงินรายรอบ แผนผังชนะ/แพ้ทุกตา</span></a>
+      <a class="card link" href="cs2-eco.html"><b>CS2 แผนแมตช์</b><span>แบน/พิก เงินรายรอบแบบ CS2 ปืนตามฝั่ง T/CT</span></a>
+      <a class="card link" href="valorant.html"><b>วางแผนบนแมพ</b><span>วางตัวละคร เส้นทางเดิน สกิล/ระเบิด จำลองการปะทะ</span></a>
+    </div>
+
+    <h2>ข้อมูลมาจากไหน</h2>
+    <ul>
+      <li>League of Legends / TFT: Riot Data Dragon และ CommunityDragon (ไฟล์เกม)</li>
+      <li>Dota 2: OpenDota</li>
+      <li>Valorant: valorant-api.com</li>
+      <li>CS2: เรดาร์แมพจาก MurkyYT/cs2-map-icons, รูปปืนจาก ByMykel/CSGO-API · ราคาปืนและค่าเงินตั้งตามเกม (แก้ได้ในหน้าตั้งค่า)</li>
+    </ul>
+    <p class="hint">ตัวเลขบางส่วนเป็นการคำนวณ/ประมาณ (เช่น ยังไม่รวมพาสซีฟและรูนของ LoL, การจำลองการปะทะไม่มีกำแพงของแมพ) ใช้ประกอบการตัดสินใจ ไม่ใช่ทำนายผลจริง</p>
+
+    <h2 id="support">สนับสนุนเว็บ</h2>
+    <div id="support-box" class="support"></div>
+
+    <h2>ติดต่อ / แจ้งบั๊ก / เสนอฟีเจอร์</h2>
+    <p>แจ้งได้ที่ <a href="https://github.com/tanaboonthrid-spec/game-stats/issues" rel="noopener">GitHub Issues ของโปรเจกต์</a></p>
+
+    <p class="hint"><a href="privacy.html">นโยบายความเป็นส่วนตัว</a> · © 2026 Game Stats · สงวนลิขสิทธิ์</p>
+    <p class="hint">Game Stats isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in
+      producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+      Counter-Strike 2 and Dota 2 are trademarks of Valve Corporation; this site is not affiliated with or endorsed by Valve.</p>
+  </main>
+  <script type="module" src="nav.js"></script>
+  <script type="module" src="support.js"></script>
+</body>
+</html>

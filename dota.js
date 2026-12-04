@@ -31,11 +31,11 @@ function tier(wr, picks) {
 }
 
 function render() {
-  $('#brackets').innerHTML = [-1, ...data.brackets.keys()].map(i => `<button class="chip ${i === state.bracket ? 'on' : ''}" data-bracket="${i}">${i < 0 ? 'ทุกแรงก์' : data.brackets[i]}</button>`).join('');
-  $('#attrs').innerHTML = Object.entries(ATTR).map(([k, l]) => `<button class="chip ${k === state.attr ? 'on' : ''}" data-attr="${k}">${l}</button>`).join('');
+  $('#brackets').innerHTML = [-1, ...data.brackets.keys()].map(i => `<button class="chip ${i === state.bracket ? 'on' : ''}" data-bracket="${esc(i)}">${i < 0 ? 'ทุกแรงก์' : data.brackets[i]}</button>`).join('');
+  $('#attrs').innerHTML = Object.entries(ATTR).map(([k, l]) => `<button class="chip ${k === state.attr ? 'on' : ''}" data-attr="${esc(k)}">${l}</button>`).join('');
   const roles = [...new Set(data.heroes.flatMap(h => h.roles))].sort();
   $('#roles').innerHTML = ['all', ...roles].map(r => `<button class="chip ${r === state.role ? 'on' : ''}" data-role="${esc(r)}">${r === 'all' ? 'ทั้งหมด' : esc(r)}</button>`).join('');
-  $('#sorts').innerHTML = Object.entries(SORTS).map(([k, l]) => `<button class="chip ${k === state.sort ? 'on' : ''}" data-sort="${k}">${l}</button>`).join('');
+  $('#sorts').innerHTML = Object.entries(SORTS).map(([k, l]) => `<button class="chip ${k === state.sort ? 'on' : ''}" data-sort="${esc(k)}">${l}</button>`).join('');
 
   const total = data.heroes.reduce((s, h) => s + games(h).pick, 0) / 10 || 1; // 10 heroes per match
   const q = state.search.trim().toLowerCase();
@@ -57,8 +57,8 @@ function render() {
   $('#hero-body').innerHTML = list.map((x, i) => {
     const t = tier(x.wr, x.g.pick);
     return `<tr><td class="rank">${i + 1}</td><td><span class="tier t${t}">${t}</span></td>
-      <td class="champ"><img src="${x.h.img}" alt="" class="wide-img"><div><b>${esc(x.h.name)}</b><small>${esc(x.h.attack)} · ${x.h.roles.map(esc).join(', ')}</small></div></td>
-      <td class="num"><b class="${x.wr >= 0.5 ? 'good' : 'bad'}">${fmt(x.wr * 100, 1)}%</b></td><td>${fmt(x.g.pick)}</td><td>${fmt(x.pickRate * 100, 1)}%</td>
+      <td class="champ"><img src="${esc(x.h.img)}" alt="" class="wide-img"><div><b>${esc(x.h.name)}</b><small>${esc(x.h.attack)} · ${x.h.roles.map(esc).join(', ')}</small></div></td>
+      <td class="num"><b class="${esc(x.wr >= 0.5 ? 'good' : 'bad')}">${fmt(x.wr * 100, 1)}%</b></td><td>${fmt(x.g.pick)}</td><td>${fmt(x.pickRate * 100, 1)}%</td>
       <td>${x.h.pro.pick ? fmt(x.pro * 100) + '%' : '-'} / ${fmt(x.h.pro.pick + x.h.pro.ban)}</td>
       <td>${fmt(x.p1.dps)} / <b>${fmt(x.p25.dps)}</b></td><td>${fmt(x.p1.hp)} / ${fmt(x.p25.hp)}</td></tr>`;
   }).join('');

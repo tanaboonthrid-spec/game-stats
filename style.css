@@ -133,3 +133,17 @@ h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: c
 @media (max-width: 640px) {
   td:not(.champ):not(.build) { white-space: nowrap; }
 }
+
+/* ---------- "how to use" guide (guide.js) ---------- */
+.guide-fab { position: fixed; right: 16px; bottom: 16px; z-index: 40; background: var(--accent); color: #1b1608; border: 0; border-radius: 99px;
+  padding: 10px 16px; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.guide { background: var(--card); color: var(--text); border: 1px solid var(--accent); border-radius: 12px; padding: 0; width: min(620px, 94vw); }
+.guide::backdrop { background: rgba(0,0,0,.6); }
+.g-body { padding: 18px 20px; }
+.g-body h3 { margin: 0 0 10px; color: var(--accent); }
+.g-body ol { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+.g-body li b { display: block; }
+.g-body li span { color: var(--muted); font-size: 14px; }
+.g-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.g-ok { background: var(--accent); color: #1b1608; border: 0; border-radius: 8px; padding: 9px 18px; font: inherit; font-weight: 800; cursor: pointer; }
+@media (max-width: 640px) { .guide-fab { right: 10px; bottom: 10px; padding: 8px 12px; } }

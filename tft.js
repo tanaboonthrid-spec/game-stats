@@ -32,24 +32,24 @@ function rows() {
 }
 
 function renderControls() {
-  $('#stars').innerHTML = [1, 2, 3].map(s => `<button class="chip ${s === state.star ? 'on' : ''}" data-star="${s}">${'★'.repeat(s)}</button>`).join('');
-  $('#costs').innerHTML = [0, 1, 2, 3, 4, 5].map(c => `<button class="chip ${c === state.cost ? 'on' : ''}" data-cost="${c}">${c ? c + ' ทอง' : 'ทั้งหมด'}</button>`).join('');
-  $('#sorts').innerHTML = Object.entries(SORTS).map(([k, l]) => `<button class="chip ${k === state.sort ? 'on' : ''}" data-sort="${k}">${l}</button>`).join('');
+  $('#stars').innerHTML = [1, 2, 3].map(s => `<button class="chip ${s === state.star ? 'on' : ''}" data-star="${esc(s)}">${'★'.repeat(s)}</button>`).join('');
+  $('#costs').innerHTML = [0, 1, 2, 3, 4, 5].map(c => `<button class="chip ${c === state.cost ? 'on' : ''}" data-cost="${esc(c)}">${c ? c + ' ทอง' : 'ทั้งหมด'}</button>`).join('');
+  $('#sorts').innerHTML = Object.entries(SORTS).map(([k, l]) => `<button class="chip ${k === state.sort ? 'on' : ''}" data-sort="${esc(k)}">${l}</button>`).join('');
 }
 
 function unitCell(u) {
-  return `<td class="champ"><img src="${u.icon}" alt="" style="border:2px solid ${COST_COLOR[u.cost]}"><div><b>${esc(u.name)}</b>
+  return `<td class="champ"><img src="${esc(u.icon)}" alt="" style="border:2px solid ${COST_COLOR[u.cost]}"><div><b>${esc(u.name)}</b>
     <small>${u.cost} ทอง · ${u.traits.map(esc).join(' · ')}</small></div></td>`;
 }
 
 function renderTable() {
   const list = rows();
   $('#count').textContent = `${list.length} ตัว · ${'★'.repeat(state.star)}`;
-  $('#unit-body').innerHTML = list.map(({ u, c }, i) => `<tr data-id="${u.id}" class="${state.selected === u.id ? 'sel' : ''}">
+  $('#unit-body').innerHTML = list.map(({ u, c }, i) => `<tr data-id="${esc(u.id)}" class="${esc(state.selected === u.id ? 'sel' : '')}">
     <td class="rank">${i + 1}</td>${unitCell(u)}
     <td class="num">${fmt(c.dps)}</td><td class="num">${fmt(c.ehp)}</td><td class="num"><b>${fmt(c.power)}</b></td>
     <td>${c.cast === null ? '-' : fmt(c.cast, 1) + ' วิ'}</td>
-    <td><button class="mini" data-add="${u.id}" title="เพิ่มเข้าทีม">+</button></td></tr>`).join('');
+    <td><button class="mini" data-add="${esc(u.id)}" title="เพิ่มเข้าทีม">+</button></td></tr>`).join('');
 }
 
 function renderDetail() {
@@ -58,7 +58,7 @@ function renderDetail() {
   if (!u) { el.hidden = true; return; }
   el.hidden = false;
   const s = u.stats;
-  el.innerHTML = `<div class="detail-head"><img src="${u.icon}" alt=""><div><h3>${esc(u.name)} <small>${u.cost} ทอง · ${u.traits.map(esc).join(' · ')}</small></h3>
+  el.innerHTML = `<div class="detail-head"><img src="${esc(u.icon)}" alt=""><div><h3>${esc(u.name)} <small>${u.cost} ทอง · ${u.traits.map(esc).join(' · ')}</small></h3>
       <p>เลือด ${fmt(s.hp)} · ดาเมจ ${fmt(s.damage)} · ตีเร็ว ${fmt(s.attackSpeed, 2)} · เกราะ ${fmt(s.armor)} · ต้านเวท ${fmt(s.magicResist)} · มานา ${fmt(s.initialMana)}/${fmt(s.mana)} · ระยะ ${fmt(s.range)}</p></div>
       <button class="close">✕</button></div>
     <h4>${esc(u.ability.name)}</h4><p class="desc">${esc(u.ability.desc)}</p>
@@ -74,8 +74,8 @@ function renderTeam() {
   const units = state.team.map(id => data.champions.find(u => u.id === id)).filter(Boolean);
   $('#team-count').textContent = `${units.length}/${TEAM_MAX} ตัว · ${units.reduce((s, u) => s + u.cost, 0)} ทอง`;
   const tot = units.reduce((a, u) => { const c = calc(u, state.star); a.dps += c.dps; a.ehp += c.ehp; return a; }, { dps: 0, ehp: 0 });
-  $('#team').innerHTML = units.length ? `<div class="team-icons">${units.map((u, i) => `<button class="tunit" data-remove="${i}" title="กดเพื่อเอาออก: ${esc(u.name)}">
-      <img src="${u.icon}" alt="" style="border-color:${COST_COLOR[u.cost]}"><small>${esc(u.name)}</small></button>`).join('')}</div>
+  $('#team').innerHTML = units.length ? `<div class="team-icons">${units.map((u, i) => `<button class="tunit" data-remove="${esc(i)}" title="กดเพื่อเอาออก: ${esc(u.name)}">
+      <img src="${esc(u.icon)}" alt="" style="border-color:${COST_COLOR[u.cost]}"><small>${esc(u.name)}</small></button>`).join('')}</div>
       <p class="statline">ทีม ${'★'.repeat(state.star)}: DPS รวม ${fmt(tot.dps)} · เลือดจริงรวม ${fmt(tot.ehp)} · ค่าพลังรวม ${fmt(Math.sqrt(tot.dps * tot.ehp))}</p>`
     : '<p class="hint">กดปุ่ม + ในตารางเพื่อเพิ่มยูนิต</p>';
   // count unique units per trait
@@ -88,15 +88,15 @@ function renderTeam() {
     return { name, n, t, reached, next };
   }).sort((a, b) => (b.reached ? 1 : 0) - (a.reached ? 1 : 0) || b.n - a.n);
   $('#traits').innerHTML = traits.map(x => `<div class="trait ${x.reached ? 'active' : ''}" title="${esc(x.t.desc)}">
-      ${x.t.icon ? `<img src="${x.t.icon}" alt="">` : ''}<b>${esc(x.name)}</b> <span>${x.n}</span>
-      <small>${x.t.breakpoints.map(b => `<span class="${x.n >= b ? 'hit' : ''}">${b}</span>`).join(' / ')}${x.next ? ` · ขาดอีก ${x.next - x.n}` : ''}</small></div>`).join('')
+      ${x.t.icon ? `<img src="${esc(x.t.icon)}" alt="">` : ''}<b>${esc(x.name)}</b> <span>${x.n}</span>
+      <small>${x.t.breakpoints.map(b => `<span class="${esc(x.n >= b ? 'hit' : '')}">${b}</span>`).join(' / ')}${x.next ? ` · ขาดอีก ${x.next - x.n}` : ''}</small></div>`).join('')
     || '<p class="hint">ยังไม่มีเทรต</p>';
 }
 
 function renderItems() {
   const q = state.itemQ.trim().toLowerCase();
   $('#item-body').innerHTML = data.items.filter(i => !q || i.name.toLowerCase().includes(q) || i.from.some(f => f.toLowerCase().includes(q)))
-    .map(i => `<tr><td class="champ"><img src="${i.icon}" alt=""><b>${esc(i.name)}</b></td><td>${i.from.map(esc).join(' + ')}</td>
+    .map(i => `<tr><td class="champ"><img src="${esc(i.icon)}" alt=""><b>${esc(i.name)}</b></td><td>${i.from.map(esc).join(' + ')}</td>
       <td><small class="desc">${esc(i.desc.replace(/@[^@]+@/g, '?'))}</small><br><small class="hint">${Object.entries(i.effects).map(([k, v]) => `${esc(k)} ${fmt(v, v % 1 ? 2 : 0)}`).join(' · ')}</small></td></tr>`).join('');
 }
 

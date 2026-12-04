@@ -1,3 +1,4 @@
+import { registerGuide } from './guide.js';
 import { DEFAULT_RULES, DEFAULT_PLANS, BUY, replay, tree, lineTree, planKey, fullCost, VETO, SERIES_WINS, vetoState,
   suggestLoadout, affordable, itemCost, loadoutSummary, NO_ARMOR } from './valorant-eco-core.js';
 
@@ -44,7 +45,7 @@ const chip = t => `<span class="buy" style="--c:${BUY[t].color}">${BUY[t].short}
 const planFor = (a, b) => state.plans[planKey(a, b)] || '';
 const mapById = id => maps.find(m => m.uuid === id);
 const mapName = id => mapById(id)?.displayName || '?';
-const agentImg = id => { const a = agentById.get(id); return a ? `<img src="${a.icon}" alt="${esc(a.name)}" title="${esc(a.name)} · ${esc(a.role)}">` : ''; };
+const agentImg = id => { const a = agentById.get(id); return a ? `<img src="${esc(a.icon)}" alt="${esc(a.name)}" title="${esc(a.name)} · ${esc(a.role)}">` : ''; };
 
 // ---------- series helpers ----------
 const S = () => state.series;
@@ -91,7 +92,7 @@ function render() {
 function renderDraft() {
   const s = S();
   $('#go-plan').hidden = !draftDone();
-  $('#format').innerHTML = Object.entries(FORMAT_TH).map(([k, l]) => `<button class="chip ${k === s.format ? 'on' : ''}" data-format="${k}">${l}</button>`).join('');
+  $('#format').innerHTML = Object.entries(FORMAT_TH).map(([k, l]) => `<button class="chip ${k === s.format ? 'on' : ''}" data-format="${esc(k)}">${l}</button>`).join('');
   $('#format-hint').textContent = s.format === 'bo1' ? 'แบนสลับกันจนเหลือแมพเดียว ทีม A เลือกฝั่ง'
     : s.format === 'bo3' ? 'แบน 2 → พิก 2 (อีกทีมเลือกฝั่ง) → แบน 2 → แมพที่เหลือเป็นแมพตัดสิน ทีม A เลือกฝั่ง'
     : 'แบน 2 → พิก 4 สลับกัน (อีกทีมเลือกฝั่ง) → แมพที่เหลือเป็นแมพตัดสิน ทีม B เลือกฝั่ง';
@@ -109,8 +110,8 @@ function renderDraft() {
   const pool = s.pool || [];
   const locked = s.choices.length > 0;
   $('#pool-hint').textContent = `${pool.length}/7 แมพ ${locked ? '· ล็อกแล้วเพราะเริ่มแบน/พิก (ย้อนจนหมดเพื่อแก้)' : '· กดเพื่อเพิ่ม/เอาออก (ค่าเริ่มต้น = แมพพูลแข่งปัจจุบัน)'}`;
-  $('#pool').innerHTML = maps.map(m => `<button class="map-opt ${pool.includes(m.uuid) ? 'on' : 'off'}" data-pool="${m.uuid}" ${locked ? 'disabled' : ''}>
-      <img src="${m.listViewIcon || m.splash}" alt=""><span>${esc(m.displayName)}</span></button>`).join('') || '<p class="hint">กำลังโหลดแมพ…</p>';
+  $('#pool').innerHTML = maps.map(m => `<button class="map-opt ${pool.includes(m.uuid) ? 'on' : 'off'}" data-pool="${esc(m.uuid)}" ${locked ? 'disabled' : ''}>
+      <img src="${esc(m.listViewIcon || m.splash)}" alt=""><span>${esc(m.displayName)}</span></button>`).join('') || '<p class="hint">กำลังโหลดแมพ…</p>';
 
   // veto
   const v = veto();
@@ -156,7 +157,7 @@ function renderDraft() {
         <div class="vg-foot">เลือกฝั่งโดยทีม ${g.sideBy} (${who(g.sideBy)})</div>`;
     } else if (sideStepFor(gi)) {
       const t = v.step.team;
-      const half = side => `<button class="half ${side} choose" data-side="${side}"><span class="h-ico">${side === 'atk' ? '⚔' : '🛡'}</span>
+      const half = side => `<button class="half ${side} choose" data-side="${esc(side)}"><span class="h-ico">${side === 'atk' ? '⚔' : '🛡'}</span>
         <b>${side === 'atk' ? 'บุก' : 'รับ'}</b><small>${who(t)}เริ่ม${side === 'atk' ? 'บุก' : 'รับ'}</small></button>`;
       split = `<div class="vg-split">${half('atk')}${half('def')}<i class="slash"></i></div>
         <div class="vg-foot pulse">ทีม ${t} (${who(t)}) เลือกฝั่ง — กดครึ่งที่ต้องการ</div>`;
@@ -174,7 +175,7 @@ function renderDraft() {
   // maps still available for the current ban / pick
   const canPickMap = ready && v.step && v.step.action !== 'side';
   const act = v.step?.action;
-  $('#veto-maps').innerHTML = v.left.length ? v.left.map(id => `<button class="vopt ${canPickMap ? 'can-' + act : ''}" data-veto="${id}" ${canPickMap ? '' : 'disabled'}
+  $('#veto-maps').innerHTML = v.left.length ? v.left.map(id => `<button class="vopt ${canPickMap ? 'can-' + act : ''}" data-veto="${esc(id)}" ${canPickMap ? '' : 'disabled'}
       style="--bg:url('${mapById(id)?.listViewIcon || ''}')"><b>${esc(mapName(id))}</b>${canPickMap ? `<span class="vo-act">${act === 'ban' ? '✕ แบน' : '✔ เลือก'}</span>` : ''}</button>`).join('')
     : '<span class="hint">ไม่มีแมพเหลือ</span>';
   $('#veto-left-title').hidden = !v.left.length;
@@ -196,7 +197,7 @@ function renderDraft() {
   state.draftGame = Math.min(state.draftGame, Math.max(0, games.length - 1));
   $('#draft-games').innerHTML = games.map((g, i) => {
     const t = team(i), ok = t.ally.length === TEAM_SIZE && t.enemy.length === TEAM_SIZE;
-    return `<button class="chip ${i === state.draftGame ? 'on' : ''}" data-draft-game="${i}">แมพ ${i + 1}: ${esc(mapName(g.mapId))} ${ok ? '✓' : `(${t.ally.length}/5 · ${t.enemy.length}/5)`}</button>`;
+    return `<button class="chip ${i === state.draftGame ? 'on' : ''}" data-draft-game="${esc(i)}">แมพ ${i + 1}: ${esc(mapName(g.mapId))} ${ok ? '✓' : `(${t.ally.length}/5 · ${t.enemy.length}/5)`}</button>`;
   }).join('') || '<span class="hint">แบน/พิกให้ครบก่อน</span>';
   if (games.length) {
     const t = team(state.draftGame);
@@ -207,15 +208,15 @@ function renderDraft() {
       $(`#slots-${side}`).innerHTML = Array.from({ length: TEAM_SIZE }, (_, i) => {
         const a = agentById.get(ids[i]);
         return a ? `<button class="slot full" data-unpick="${side}:${i}" title="กดเพื่อเอาออก">${agentImg(a.id)}<small>${esc(a.name)}</small></button>`
-          : `<button class="slot empty" data-team-pick="${side}"><span>+</span><small>ว่าง</small></button>`;
+          : `<button class="slot empty" data-team-pick="${esc(side)}"><span>+</span><small>ว่าง</small></button>`;
       }).join('');
     }
     $('#pick-hint').textContent = `แมพ ${state.draftGame + 1} · กำลังเลือกให้: ${state.pickTeam === 'ally' ? 'ทีมเรา' : 'ฝั่งตรงข้าม'} (กดที่กล่องทีมเพื่อสลับ)`;
     $('#role-filter').hidden = !!G?.roles;
-    if (!G?.roles) $('#role-filter').innerHTML = Object.entries(ROLE_TH).map(([k, l]) => `<button class="chip ${k === state.role ? 'on' : ''}" data-role="${k}">${l}</button>`).join('');
+    if (!G?.roles) $('#role-filter').innerHTML = Object.entries(ROLE_TH).map(([k, l]) => `<button class="chip ${k === state.role ? 'on' : ''}" data-role="${esc(k)}">${l}</button>`).join('');
     const mine = t[state.pickTeam];
     $('#agent-pick').innerHTML = agents.filter(a => state.role === 'all' || a.role === state.role).map(a =>
-      `<button class="agent-opt ${mine.includes(a.id) ? 'picked' : ''}" data-agent="${a.id}" ${mine.includes(a.id) ? 'disabled' : ''}>
+      `<button class="agent-opt ${mine.includes(a.id) ? 'picked' : ''}" data-agent="${esc(a.id)}" ${mine.includes(a.id) ? 'disabled' : ''}>
         ${agentImg(a.id)}<small>${esc(a.name)}</small>${t.ally.includes(a.id) ? '<i class="dot ally"></i>' : ''}${t.enemy.includes(a.id) ? '<i class="dot enemy"></i>' : ''}</button>`).join('');
     $('#copy-team').hidden = state.draftGame === 0;
   }
@@ -245,10 +246,10 @@ function renderSeries() {
   $('#game-tabs').innerHTML = v.games.map((g, i) => {
     const r = gameResult(i);
     const skip = ss.over && r === null;
-    return `<button class="chip ${i === state.gameIdx ? 'on' : ''} ${skip ? 'skip' : ''}" data-game="${i}">แมพ ${i + 1}: ${esc(mapName(g.mapId))}
-      ${r ? `<b class="${r === 'W' ? 'good' : 'bad'}">${r === 'W' ? 'ชนะ' : 'แพ้'}</b>` : skip ? '<small>ไม่ต้องเล่น</small>' : ''}</button>`;
+    return `<button class="chip ${i === state.gameIdx ? 'on' : ''} ${skip ? 'skip' : ''}" data-game="${esc(i)}">แมพ ${i + 1}: ${esc(mapName(g.mapId))}
+      ${r ? `<b class="${esc(r === 'W' ? 'good' : 'bad')}">${r === 'W' ? 'ชนะ' : 'แพ้'}</b>` : skip ? '<small>ไม่ต้องเล่น</small>' : ''}</button>`;
   }).join('');
-  $('#series-score').innerHTML = `${S().format.toUpperCase()} · <span class="good">เรา ${ss.us}</span> – <span class="bad">${ss.them} ศัตรู</span>${ss.over ? ` · <b class="${ss.us > ss.them ? 'good' : 'bad'}">${ss.us > ss.them ? 'ชนะซีรีส์!' : 'แพ้ซีรีส์'}</b>` : ''}`;
+  $('#series-score').innerHTML = `${S().format.toUpperCase()} · <span class="good">เรา ${ss.us}</span> – <span class="bad">${ss.them} ศัตรู</span>${ss.over ? ` · <b class="${esc(ss.us > ss.them ? 'good' : 'bad')}">${ss.us > ss.them ? 'ชนะซีรีส์!' : 'แพ้ซีรีส์'}</b>` : ''}`;
 }
 
 function renderHead() {
@@ -257,7 +258,7 @@ function renderHead() {
   $('#head-ally').innerHTML = row(t.ally);
   $('#head-enemy').innerHTML = row(t.enemy);
   const by = g.pickedBy === '-' ? 'แมพตัดสิน' : `ทีม ${g.pickedBy} (${g.pickedBy === weAre() ? 'เรา' : 'ศัตรู'}) เลือก`;
-  $('#map-card').innerHTML = mp ? `<img src="${mp.listViewIcon || mp.splash}" alt=""><b>แมพ ${state.gameIdx + 1}: ${esc(mp.displayName)}</b>
+  $('#map-card').innerHTML = mp ? `<img src="${esc(mp.listViewIcon || mp.splash)}" alt=""><b>แมพ ${state.gameIdx + 1}: ${esc(mp.displayName)}</b>
     <small>${by} · รอบแรกเราเป็นฝั่ง${SIDE[g.startSide]}</small>` : '';
 }
 
@@ -269,8 +270,8 @@ function renderNow(res) {
     const ss = seriesScore();
     const nextGame = !ss.over && state.gameIdx + 1 < veto().games.length;
     el.innerHTML = `<div class="scoreline"><span class="good">เรา ${s.us}</span> – <span class="bad">${s.them} ศัตรู</span></div>
-      <h2 class="${win ? 'good' : 'bad'}">${win ? 'ชนะแมพนี้!' : 'แพ้แมพนี้'}</h2>
-      ${nextGame ? `<button class="primary" data-game="${state.gameIdx + 1}">ไปแมพ ${state.gameIdx + 2}: ${esc(mapName(veto().games[state.gameIdx + 1].mapId))} →</button>` : ''}
+      <h2 class="${esc(win ? 'good' : 'bad')}">${win ? 'ชนะแมพนี้!' : 'แพ้แมพนี้'}</h2>
+      ${nextGame ? `<button class="primary" data-game="${esc(state.gameIdx + 1)}">ไปแมพ ${state.gameIdx + 2}: ${esc(mapName(veto().games[state.gameIdx + 1].mapId))} →</button>` : ''}
       <p class="hint">กด "ย้อน" ในประวัติรอบเพื่อแก้ผล</p>`;
     return;
   }
@@ -279,13 +280,13 @@ function renderNow(res) {
   const tags = [info.pistol && 'รอบปืนพก', info.lastOfHalf && 'รอบสุดท้ายของครึ่ง (เงินรีเซ็ตตาหน้า)', info.matchPoint && 'แมตช์พอยต์', info.overtime && 'โอเวอร์ไทม์']
     .filter(Boolean).map(t => `<span class="tag">${t}</span>`).join('');
   const d = state.form;
-  const opt = sel => ['auto', ...Object.keys(BUY)].map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${k === 'auto' ? 'ตามคำแนะนำ' : BUY[k].label}</option>`).join('');
+  const opt = sel => ['auto', ...Object.keys(BUY)].map(k => `<option value="${esc(k)}" ${k === sel ? 'selected' : ''}>${k === 'auto' ? 'ตามคำแนะนำ' : BUY[k].label}</option>`).join('');
   const pk = planKey(buyUs.type, buyThem.type).split('|');
   el.innerHTML = `
     <div class="now-head">
       <div class="scoreline"><span class="good">เรา ${s.us}</span> – <span class="bad">${s.them} ศัตรู</span></div>
       <div><b>รอบที่ ${info.n}</b> · ฝั่ง${SIDE[info.side]} · ครึ่ง${info.half === 3 ? 'โอเวอร์ไทม์' : 'ที่ ' + info.half} ${tags}
-        <button class="mini" data-edit="${row.key}">✎ แก้เงิน/การซื้อ</button></div>
+        <button class="mini" data-edit="${esc(row.key)}">✎ แก้เงิน/การซื้อ</button></div>
     </div>
     <div class="now-grid">
       <div class="box us"><small>เงินเรา (ต่อคน)</small><b>${fmt(row.us.credits)}</b>
@@ -296,7 +297,7 @@ function renderNow(res) {
         <p>${esc(d.note || row.note || planFor(buyUs.type, buyThem.type))}</p></div>
     </div>
     ${(() => { const lo = loadoutFor(row.key, buyUs, row.us.credits, info.side); return lo.list.length ? `<div class="now-guns"><small>อาวุธที่ถือ${lo.custom ? ' (จัดเอง)' : ' (ชุดแนะนำ)'}</small>${gunStrip(lo.list, true)}
-      <button class="mini" data-edit="${row.key}">🔫 จัดอาวุธ / ดูว่าเงินพอซื้ออะไร</button></div>` : ''; })()}
+      <button class="mini" data-edit="${esc(row.key)}">🔫 จัดอาวุธ / ดูว่าเงินพอซื้ออะไร</button></div>` : ''; })()}
     <div class="now-form">
       <label>เราซื้อจริง <select data-d="buy">${opt(d.buy)}</select></label>
       <label>ศัตรูซื้อจริง <select data-d="enemyBuy">${opt(d.enemyBuy)}</select></label>
@@ -305,7 +306,7 @@ function renderNow(res) {
       <label class="wide">แผน/บันทึกรอบนี้ <input data-d="note" value="${esc(d.note)}" placeholder="ถ้าว่างใช้แผนจากคลัง"></label>
     </div>
     <div class="result-btns"><button class="win" data-result="W">ชนะรอบนี้</button>
-      <a class="mapbtn" href="${plannerUrl(row.key, info.n, info.side)}">🗺 แผนแมพรอบนี้${nodePlan(row.key) ? ' ✓' : ''}</a>
+      <a class="mapbtn" href="${esc(plannerUrl(row.key, info.n, info.side))}">🗺 แผนแมพรอบนี้${nodePlan(row.key) ? ' ✓' : ''}</a>
       <button class="lose" data-result="L">แพ้รอบนี้</button></div>`;
 }
 
@@ -319,7 +320,7 @@ function renderTimeline(full, now) {
     const res = r.result;
     const scoreAfter = `${r.score.us + (res === 'W' ? 1 : 0)}-${r.score.them + (res === 'L' ? 1 : 0)}`;
     const edited = state.games[state.gameIdx]?.edits?.[r.key];
-    return `${sep}<button class="tl-cell ${r.kind} ${isNext ? 'next' : ''} ${state.treeRoot === r.key ? 'root' : ''}" data-edit="${r.key}">
+    return `${sep}<button class="tl-cell ${r.kind} ${isNext ? 'next' : ''} ${state.treeRoot === r.key ? 'root' : ''}" data-edit="${esc(r.key)}">
       <span class="tl-n">ตา ${r.info.n} <small>${SIDE[r.info.side]}</small>${edited ? ' ✎' : ''}${nodePlan(r.key) ? ' 🗺' : ''}</span>
       <span class="tl-money">${chip(r.buyUs.type)} ${fmt(r.us.credits)}</span>
       <span class="tl-enemy">ศัตรู ${chip(r.buyThem.type)}</span>
@@ -365,14 +366,14 @@ function nodeHtml(node, label, branchFromNext) {
     return nodeHtml(c.next, k, branchFromNext);
   }).join('');
   const canRecord = branchFromNext(key);
-  return `<li><div class="node ${label === 'W' ? 'w' : label === 'L' ? 'l' : 'root'} ${node.edit ? 'edited' : ''}" data-edit="${key}" title="${esc(plan)}">
+  return `<li><div class="node ${label === 'W' ? 'w' : label === 'L' ? 'l' : 'root'} ${node.edit ? 'edited' : ''}" data-edit="${esc(key)}" title="${esc(plan)}">
       ${label ? `<span class="edge ${label}">${label === 'W' ? 'ชนะ' : 'แพ้'}</span>` : '<span class="edge now">เริ่มที่นี่</span>'}
-      ${canRecord ? `<button class="rec" data-path="${canRecord}" title="บันทึกผลตามเส้นทางนี้">✓</button>` : ''}
+      ${canRecord ? `<button class="rec" data-path="${esc(canRecord)}" title="บันทึกผลตามเส้นทางนี้">✓</button>` : ''}
       <div class="nhead">ตา ${info.n} · ${SIDE[info.side]} · ${node.score.us}-${node.score.them}${node.edit ? ' ✎' : ''}</div>
       <div class="nbuy">${chip(buyUs.type)} <b>${fmt(node.us.credits)}</b></div>
       <div class="nvs">ศัตรู ${chip(buyThem.type)} ${fmt(node.them.credits)}</div>
       <div class="nplan">${esc(plan)}</div>
-      <a class="detail" href="${plannerUrl(key, info.n, info.side)}">${mp ? `🗺 แผนแมพ (${mp.abilities?.length || 0} สกิล)` : 'รายละเอียด / วางแผนแมพ'}</a>
+      <a class="detail" href="${esc(plannerUrl(key, info.n, info.side))}">${mp ? `🗺 แผนแมพ (${mp.abilities?.length || 0} สกิล)` : 'รายละเอียด / วางแผนแมพ'}</a>
     </div><ul>${kids}</ul></li>`;
 }
 
@@ -380,7 +381,7 @@ function nodeHtml(node, label, branchFromNext) {
 function stubHtml(c, k) {
   return `<li><div class="node stub ${k === 'W' ? 'w' : 'l'}"><span class="edge ${k}">${k === 'W' ? 'ชนะ' : 'แพ้'}</span>
     <small>${c.score.us}-${c.score.them} · เงิน ${fmt(c.after.credits)}</small>
-    <button class="expand" data-expand="${c.key}">+ ดูต่อ</button></div></li>`;
+    <button class="expand" data-expand="${esc(c.key)}">+ ดูต่อ</button></div></li>`;
 }
 function lineNodeHtml(node, label, onMain, branchFromNext, closable) {
   const { info, buyUs, buyThem, key } = node;
@@ -395,15 +396,15 @@ function lineNodeHtml(node, label, onMain, branchFromNext, closable) {
   }).join('');
   const canRecord = branchFromNext(key);
   const cls = [label === 'W' ? 'w' : label === 'L' ? 'l' : 'root', node.kind, onMain ? 'mainline' : '', node.isNext ? 'is-next' : '', node.edit ? 'edited' : ''].join(' ');
-  return `<li><div class="node ${cls}" data-edit="${key}" title="${esc(plan)}">
+  return `<li><div class="node ${cls}" data-edit="${esc(key)}" title="${esc(plan)}">
       ${label ? `<span class="edge ${label}">${label === 'W' ? 'ชนะ' : 'แพ้'}</span>` : '<span class="edge now">ตาแรก</span>'}
       ${node.isNext ? '<span class="edge now">รอบถัดไป</span>' : ''}
-      ${closable ? `<button class="collapse" data-collapse="${key}" title="ย่อกิ่งนี้">−</button>` : canRecord ? `<button class="rec" data-path="${canRecord}" title="บันทึกผลตามเส้นทางนี้">✓</button>` : ''}
+      ${closable ? `<button class="collapse" data-collapse="${esc(key)}" title="ย่อกิ่งนี้">−</button>` : canRecord ? `<button class="rec" data-path="${esc(canRecord)}" title="บันทึกผลตามเส้นทางนี้">✓</button>` : ''}
       <div class="nhead">ตา ${info.n} · ${SIDE[info.side]} · ${node.score.us}-${node.score.them}${node.edit ? ' ✎' : ''}${node.kind === 'played' ? ' · เล่นแล้ว' : ''}</div>
       <div class="nbuy">${chip(buyUs.type)} <b>${fmt(node.us.credits)}</b></div>
       <div class="nvs">ศัตรู ${chip(buyThem.type)} ${fmt(node.them.credits)}</div>
       <div class="nplan">${esc(plan)}</div>
-      <a class="detail" href="${plannerUrl(key, info.n, info.side)}">${mp ? `🗺 แผนแมพ (${mp.abilities?.length || 0} สกิล)` : 'รายละเอียด / วางแผนแมพ'}</a>
+      <a class="detail" href="${esc(plannerUrl(key, info.n, info.side))}">${mp ? `🗺 แผนแมพ (${mp.abilities?.length || 0} สกิล)` : 'รายละเอียด / วางแผนแมพ'}</a>
     </div><ul>${kids}</ul></li>`;
 }
 
@@ -447,14 +448,14 @@ function laneTreeHtml(root, branchFromNext) {
   const paths = links.map(({ a, b, k }) => {
     const x1 = a.x + LANE.cardW / 2, y1 = a.y + LANE.cardH, x2 = b.x + LANE.cardW / 2, y2 = b.y;
     const d = x1 === x2 ? `M${x1},${y1} L${x2},${y2}` : `M${x1},${y1} C${x1},${y1 + 18} ${x2},${y2 - 26} ${x2},${y2}`;
-    return `<path class="lk ${k}" d="${d}"/><text class="lk-t ${k}" x="${(x1 + x2) / 2 + 6}" y="${(y1 + y2) / 2 + 4}">${W(k)}</text>`;
+    return `<path class="lk ${k}" d="${esc(d)}"/><text class="lk-t ${k}" x="${esc((x1 + x2) / 2 + 6)}" y="${esc((y1 + y2) / 2 + 4)}">${W(k)}</text>`;
   }).join('');
 
   const html = cards.map(c => {
     const st = `left:${c.p.x}px;top:${c.p.y}px;width:${LANE.cardW}px`;
     if (c.end) {
       const win = c.end.score.us > c.end.score.them;
-      return `<div class="lcard lend ${win ? 'w' : 'l'}" style="${st}">${c.branchKey ? `<button class="collapse" data-collapse="${c.branchKey}" title="ย่อกิ่ง">−</button>` : ''}
+      return `<div class="lcard lend ${win ? 'w' : 'l'}" style="${esc(st)}">${c.branchKey ? `<button class="collapse" data-collapse="${esc(c.branchKey)}" title="ย่อกิ่ง">−</button>` : ''}
         <b>${win ? 'ชนะแมพ 🏆' : 'แพ้แมพ'}</b><span>${c.end.score.us} - ${c.end.score.them}</span></div>`;
     }
     const { node } = c, { info, buyUs, buyThem, key } = node;
@@ -464,22 +465,22 @@ function laneTreeHtml(root, branchFromNext) {
     const a = c.alt;
     const altTxt = a.over ? `ถ้า${W(c.altK)}: ${a.score.us > a.score.them ? 'ชนะแมพ' : 'แพ้แมพ'}`
       : `ถ้า${W(c.altK)}: ${a.score.us}-${a.score.them} · ${fmt(a.after.credits)}`;
-    return `<div class="lcard ${node.kind} ${node.isNext ? 'is-next' : ''} ${node.edit ? 'edited' : ''} ${c.k ? 'from-' + c.k : ''}" style="${st}" data-edit="${key}" title="${esc(plan)}">
+    return `<div class="lcard ${node.kind} ${node.isNext ? 'is-next' : ''} ${node.edit ? 'edited' : ''} ${c.k ? 'from-' + c.k : ''}" style="${esc(st)}" data-edit="${esc(key)}" title="${esc(plan)}">
       <div class="lc-top"><span class="lc-score">${node.score.us}<i>-</i>${node.score.them}</span>
         ${node.isNext ? '<span class="lc-tag next">รอบถัดไป</span>' : node.kind === 'played' ? '<span class="lc-tag">เล่นแล้ว</span>' : node.kind === 'set' ? '<span class="lc-tag set">วางแผน</span>' : ''}
         ${node.edit ? '<span class="lc-tag ed">✎</span>' : ''}
-        ${c.branchRoot ? `<button class="collapse" data-collapse="${key}" title="ย่อกิ่งนี้">−</button>` : rec ? `<button class="rec" data-path="${rec}" title="บันทึกผลตามเส้นทางนี้">✓</button>` : ''}</div>
+        ${c.branchRoot ? `<button class="collapse" data-collapse="${esc(key)}" title="ย่อกิ่งนี้">−</button>` : rec ? `<button class="rec" data-path="${esc(rec)}" title="บันทึกผลตามเส้นทางนี้">✓</button>` : ''}</div>
       <div class="lc-buy"><span>เรา</span>${chip(buyUs.type)}<b>${fmt(node.us.credits)}</b></div>
       <div class="lc-buy them"><span>ศัตรู</span>${chip(buyThem.type)}<b>${fmt(node.them.credits)}</b></div>
       ${gunStrip(loadoutFor(key, buyUs, node.us.credits, info.side).list)}
       <div class="lc-plan">${esc(plan)}</div>
       <div class="lc-foot">
-        <a class="lc-map" href="${plannerUrl(key, info.n, info.side)}">${mp ? `🗺 ${mp.abilities?.length || 0} สกิล` : '🗺 แผนแมพ'}</a>
-        ${a.open ? `<span class="lc-alt open ${c.altK}">${altTxt}</span>` : `<span class="lc-alt ${c.altK}">${altTxt}</span>${a.over ? '' : `<button class="expand" data-expand="${a.key}">แตกกิ่ง</button>`}`}
+        <a class="lc-map" href="${esc(plannerUrl(key, info.n, info.side))}">${mp ? `🗺 ${mp.abilities?.length || 0} สกิล` : '🗺 แผนแมพ'}</a>
+        ${a.open ? `<span class="lc-alt open ${c.altK}">${altTxt}</span>` : `<span class="lc-alt ${c.altK}">${altTxt}</span>${a.over ? '' : `<button class="expand" data-expand="${esc(a.key)}">แตกกิ่ง</button>`}`}
       </div></div>`;
   }).join('');
   return `<div class="lanes" style="width:${width}px;height:${height}px">${rows}
-    <svg class="lk-svg" width="${width}" height="${height}">${paths}</svg>${html}</div>`;
+    <svg class="lk-svg" width="${esc(width)}" height="${esc(height)}">${paths}</svg>${html}</div>`;
 }
 
 // Center the view on the next round (or the root) at a readable zoom
@@ -610,10 +611,10 @@ const gunIcon = name => catalog?.weapons.find(w => w.name === name);
 function gunStrip(list, big = false) {
   if (!list.length) return '';
   const ids = team(state.gameIdx).ally;
-  return `<div class="${big ? 'guns big' : 'lc-guns'}">${list.map((p, i) => {
+  return `<div class="${esc(big ? 'guns big' : 'lc-guns')}">${list.map((p, i) => {
     const w = gunIcon(p.weapon), a = agentById.get(ids[i]);
     return `<span class="gun" title="${esc(a?.name || p.agent)}: ${esc(p.weapon)}${p.armor !== NO_ARMOR ? ' + ' + esc(p.armor) : ''}${p.kept ? ' (ถือมาจากตาก่อน)' : ''}">
-      ${big && a ? `<img class="ag" src="${a.icon}" alt="">` : ''}<img class="gi" src="${w?.kill || w?.icon || ''}" alt="${esc(p.weapon)}">
+      ${big && a ? `<img class="ag" src="${esc(a.icon)}" alt="">` : ''}<img class="gi" src="${esc(w?.kill || w?.icon || '')}" alt="${esc(p.weapon)}">
       ${big ? `<small>${esc(p.weapon)}</small>` : ''}<i class="ar ${p.armor === 'Heavy Armor' || p.armor === 'Kevlar + Helmet' ? 'h' : p.armor === NO_ARMOR ? 'n' : 'l'}">${ARMOR_SHORT[p.armor] || ''}</i>${p.kept ? '<i class="kp">ถือ</i>' : ''}</span>`;
   }).join('')}</div>`;
 }
@@ -629,9 +630,9 @@ function armorOptions(sel) {
 function loadoutTable(list, money) {
   const ids = team(state.gameIdx).ally;
   return `<table class="lo-table"><thead><tr><th>ผู้เล่น</th><th>เงิน</th><th>ปืน</th><th>เกราะ</th><th title="ปืนที่รอดมาจากตาก่อน ไม่ต้องซื้อ">ถือมา</th><th>จ่าย</th><th>เหลือ</th></tr></thead><tbody>
-    ${list.map((p, i) => { const a = agentById.get(ids[i]); return `<tr data-row="${i}">
-      <td class="lo-ag">${a ? `<img src="${a.icon}" alt="">` : ''}<span>${esc(a?.name || p.agent)}</span></td>
-      <td><input type="number" class="lo-money" step="50" min="0" max="9000" value="${Math.round(p.money ?? money)}"></td>
+    ${list.map((p, i) => { const a = agentById.get(ids[i]); return `<tr data-row="${esc(i)}">
+      <td class="lo-ag">${a ? `<img src="${esc(a.icon)}" alt="">` : ''}<span>${esc(a?.name || p.agent)}</span></td>
+      <td><input type="number" class="lo-money" step="50" min="0" max="9000" value="${esc(Math.round(p.money ?? money))}"></td>
       <td><select class="lo-w">${weaponOptions(p.weapon)}</select></td>
       <td><select class="lo-a">${armorOptions(p.armor)}</select></td>
       <td class="c"><input type="checkbox" class="lo-k" ${p.kept ? 'checked' : ''}></td>
@@ -653,7 +654,7 @@ function updateLoadoutCosts() {
     const left = list[i].money - cost;
     if (left < 0) over++;
     tr.querySelector('.lo-cost').textContent = fmt(cost);
-    tr.querySelector('.lo-left').innerHTML = `<b class="${left < 0 ? 'bad' : 'good'}">${fmt(left)}</b>`;
+    tr.querySelector('.lo-left').innerHTML = `<b class="${esc(left < 0 ? 'bad' : 'good')}">${fmt(left)}</b>`;
   });
   const sum = loadoutSummary(list, catalog, R);
   const avgMoney = list.reduce((s, p) => s + p.money, 0) / (list.length || 1);
@@ -676,16 +677,16 @@ function openEditor(key) {
   if (!row || row.result || sim.over) return;
   const future = key.length >= g.rounds.length;
   const n = row.info.n;
-  const opt = sel => ['', ...Object.keys(BUY)].map(k => `<option value="${k}" ${k === (sel || '') ? 'selected' : ''}>${k ? BUY[k].label : 'ตามคำแนะนำ'}</option>`).join('');
+  const opt = sel => ['', ...Object.keys(BUY)].map(k => `<option value="${esc(k)}" ${k === (sel || '') ? 'selected' : ''}>${k ? BUY[k].label : 'ตามคำแนะนำ'}</option>`).join('');
   const sc = g.scenario[n] || '';
   const lo = loadoutFor(key, row.buyUs, row.us.credits, row.info.side);
-  $('#editor').innerHTML = `<form method="dialog" class="ed" data-auto-buy="${row.buyUs.type}" data-side="${row.info.side}">
+  $('#editor').innerHTML = `<form method="dialog" class="ed" data-auto-buy="${esc(row.buyUs.type)}" data-side="${esc(row.info.side)}">
     <h3>ตา ${n} · ฝั่ง${SIDE[row.info.side]} · สกอร์ ${row.score.us}-${row.score.them}</h3>
     <p class="hint">เส้นทางผลก่อนหน้า: ${key ? [...key].map(c => c === 'W' ? 'ชนะ' : 'แพ้').join(' → ') : 'เริ่มแมพ'}</p>
     <div class="ed-grid">
-      <label>เงินเราต่อคน <input name="credits" type="number" step="50" min="0" max="9000" value="${e.credits ?? ''}" placeholder="${fmt(row.us.credits)} (อัตโนมัติ)"></label>
+      <label>เงินเราต่อคน <input name="credits" type="number" step="50" min="0" max="9000" value="${esc(e.credits ?? '')}" placeholder="${fmt(row.us.credits)} (อัตโนมัติ)"></label>
       <label>เราซื้อ <select name="buy">${opt(e.buy)}</select></label>
-      <label>เงินศัตรูต่อคน <input name="enemyCredits" type="number" step="50" min="0" max="9000" value="${e.enemyCredits ?? ''}" placeholder="${fmt(row.them.credits)} (อัตโนมัติ)"></label>
+      <label>เงินศัตรูต่อคน <input name="enemyCredits" type="number" step="50" min="0" max="9000" value="${esc(e.enemyCredits ?? '')}" placeholder="${fmt(row.them.credits)} (อัตโนมัติ)"></label>
       <label>ศัตรูซื้อ <select name="enemyBuy">${opt(e.enemyBuy)}</select></label>
       ${future ? `<label class="wide">ผลที่วางแผนไว้ในไทม์ไลน์ (ตา ${n})
         <select name="scenario"><option value="">ให้ระบบคาดการณ์</option><option value="W" ${sc === 'W' ? 'selected' : ''}>ชนะ</option><option value="L" ${sc === 'L' ? 'selected' : ''}>แพ้</option></select></label>` : ''}
@@ -697,12 +698,12 @@ function openEditor(key) {
       <button type="button" class="mini" data-lo-reset>ใช้ชุดแนะนำ</button></h4>
       ${loadoutTable(lo.list, row.us.credits)}<div class="lo-afford" id="lo-afford"></div>` : '<p class="hint">กำลังโหลดราคาปืน…</p>'}
     <div class="ed-btns">
-      <a class="mini" href="${plannerUrl(key, n, row.info.side)}">🗺 วางแผนแมพตานี้</a>
-      <button type="button" class="mini" data-tree-root="${key}">ดูต้นไม้จากตานี้</button>
+      <a class="mini" href="${esc(plannerUrl(key, n, row.info.side))}">🗺 วางแผนแมพตานี้</a>
+      <button type="button" class="mini" data-tree-root="${esc(key)}">ดูต้นไม้จากตานี้</button>
       <span class="sp"></span>
-      <button type="button" class="mini" data-clear-edit="${key}">ล้างการแก้</button>
+      <button type="button" class="mini" data-clear-edit="${esc(key)}">ล้างการแก้</button>
       <button value="cancel" class="mini">ยกเลิก</button>
-      <button value="save" class="primary small" data-save-edit="${key}">บันทึก</button>
+      <button value="save" class="primary small" data-save-edit="${esc(key)}">บันทึก</button>
     </div></form>`;
   $('#editor').showModal();
   if (catalog) updateLoadoutCosts();
@@ -724,7 +725,7 @@ $('#editor').addEventListener('click', e => {
       if (catalog) {
         const money = +(f.credits.value || f.credits.placeholder.replace(/[^\d]/g, ''));
         suggestLoadout(b.dataset.quick, money, allyNames(), catalog, rules(), f.dataset.side).forEach((p, i) => {
-          const tr = document.querySelector(`#editor tr[data-row="${i}"]`);
+          const tr = document.querySelector(`#editor tr[data-row="${esc(i)}"]`);
           if (tr) { tr.querySelector('.lo-w').value = p.weapon; tr.querySelector('.lo-a').value = p.armor; tr.querySelector('.lo-k').checked = false; }
         });
       }
@@ -777,10 +778,10 @@ function renderHistory(res) {
     <td>${r.info.n}${r.info.pistol ? ' 🔫' : ''}</td><td>${SIDE[r.info.side]}</td><td>${r.score.us}-${r.score.them}</td>
     <td>${fmt(r.us.credits)}</td><td>${chip(r.buyUs.type)} <small>-${fmt(r.buyUs.spend)}</small></td>
     <td>${chip(r.buyThem.type)} <small>${fmt(r.them.credits)}</small></td>
-    <td><button class="res ${r.result}" data-flip="${i}" title="กดเพื่อสลับผล">${r.result === 'W' ? 'ชนะ' : 'แพ้'}</button></td>
-    <td>${fmt(r.usAfter.credits)} <small class="${r.usAfter.income ? 'good' : ''}">(+${fmt(r.usAfter.income)})</small></td>
+    <td><button class="res ${r.result}" data-flip="${esc(i)}" title="กดเพื่อสลับผล">${r.result === 'W' ? 'ชนะ' : 'แพ้'}</button></td>
+    <td>${fmt(r.usAfter.credits)} <small class="${esc(r.usAfter.income ? 'good' : '')}">(+${fmt(r.usAfter.income)})</small></td>
     <td class="note">${esc(r.note)}</td>
-    <td><button class="mini" data-cut="${i}" title="ลบรอบนี้และรอบหลังจากนี้">ย้อน</button></td></tr>`).reverse().join('')
+    <td><button class="mini" data-cut="${esc(i)}" title="ลบรอบนี้และรอบหลังจากนี้">ย้อน</button></td></tr>`).reverse().join('')
     || '<tr><td colspan="10" class="empty">ยังไม่มีรอบที่บันทึก</td></tr>';
 }
 
@@ -789,7 +790,7 @@ function renderPlans() {
   $('#plans').innerHTML = Object.keys(GPLANS).map(k => {
     const [a, b] = k.split('|');
     return `<label class="plan-row"><span>เรา <b>${PLAN_LABEL[a]}</b> vs ศัตรู <b>${PLAN_LABEL[b]}</b></span>
-      <textarea data-plan="${k}" rows="2">${esc(state.plans[k])}</textarea></label>`;
+      <textarea data-plan="${esc(k)}" rows="2">${esc(state.plans[k])}</textarea></label>`;
   }).join('');
 }
 
@@ -804,8 +805,8 @@ const FIELDS = [
 function renderSettings() {
   const r = state.rules;
   $('#settings').innerHTML = `<div class="set-grid">${FIELDS.map(([k, label, type]) => {
-    if (type === 'list') return `<label>${label}<input data-rule="${k}" value="${r[k].join('/')}"></label>`;
-    return `<label>${label}<input data-rule="${k}" type="number" step="${type === 'dec' ? 0.05 : 50}" value="${r[k]}"></label>`;
+    if (type === 'list') return `<label>${label}<input data-rule="${esc(k)}" value="${esc(r[k].join('/'))}"></label>`;
+    return `<label>${label}<input data-rule="${esc(k)}" type="number" step="${esc(type === 'dec' ? 0.05 : 50)}" value="${esc(r[k])}"></label>`;
   }).join('')}</div>
   <p class="hint">ราคาเต็มชุด (ปืนไรเฟิล + เกราะหนัก + สกิล) = ${fmt(fullCost(rules()))} ${livePrices ? '· ราคาปืน/เกราะจากเกมจริง' : ''}</p>`;
 }
@@ -961,3 +962,12 @@ if (G) {
 }
 
 renderPlans(); renderSettings();
+
+// ---------- first-visit guide ----------
+registerGuide(G ? G.id + '-eco' : 'val-eco', G ? 'วิธีใช้แผนแมตช์ CS2' : 'วิธีใช้แผนแมตช์ Valorant', [
+  ['1. ดราฟ', 'เลือก Bo1/Bo3/Bo5 → บันทึกผลเป่ายิ้งฉุบ → แบน/พิกแมพตามลำดับ (ขั้นของศัตรูกดแทนได้ หรือให้บอทเลือก)'],
+  ['2. เลือกทีม', G ? 'เลือก 5 บทบาทของทีมเราและศัตรูในแต่ละแมพ แล้วกด "เริ่มวางแผนแมตช์"' : 'เลือกเอเจนต์ 5 ตัวของทีมเราและศัตรูในแต่ละแมพ แล้วกด "เริ่มวางแผนแมตช์"'],
+  ['3. บันทึกผลทีละรอบ', 'ระบบบอกเงิน ควรซื้ออะไร ศัตรูน่าจะซื้ออะไร กด "ชนะรอบนี้ / แพ้รอบนี้" หลังจบแต่ละรอบ'],
+  ['4. ดูอนาคต', 'ไทม์ไลน์คาดการณ์ถึงจบแมพ แผนผังด้านล่างแสดงทางเลือกชนะ/แพ้ทุกตา ซูมด้วยลูกกลิ้ง ลากเพื่อเลื่อน'],
+  ['5. แก้และวางแผน', 'กดการ์ดหรือรอบใดก็ได้เพื่อแก้เงิน ปืนรายคน แผนของตานั้น และกด 🗺 เพื่อวางแผนบนแมพ'],
+]);

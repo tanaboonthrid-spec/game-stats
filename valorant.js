@@ -1,3 +1,4 @@
+import { registerGuide } from './guide.js';
 import { KINDS, ROUND_TIME, abilityKind, positionAt, pathDuration, isActive, monteCarlo, rng, configureGame } from './valorant-sim.js';
 import { vetoState, roundInfo, DEFAULT_RULES, VETO } from './valorant-eco-core.js';
 
@@ -56,6 +57,30 @@ function roundOf(si, gi, key) {
 }
 const plannerLink = (gi, key, si) => { const r = roundOf(si, gi, key); return `${PLANNER}?game=${gi}&node=${encodeURIComponent(key)}&round=${r.n}&side=${r.side}`; };
 const storeKey = () => (match ? nodeStore(matchNode) : FREE_PREFIX + map.uuid);
+// Plans can come from files or share links made by other people: keep only known fields,
+// numbers as numbers, short strings, and images only from https / inline SVG.
+function sanitizePlan(raw) {
+  const num = (v, d = 0) => (Number.isFinite(+v) ? Math.max(-5000, Math.min(5000, +v)) : d);
+  const str = (v, max = 60) => String(v ?? '').slice(0, max);
+  const id = v => str(v, 40).replace(/[^\w-]/g, '');
+  const pt = q => ({ x: num(q?.x), y: num(q?.y) });
+  const img = v => (/^https:\/\/[\w.-]+\/[^\s"'<>()`]*$/.test(v) || /^data:image\/svg\+xml[;,][^"'<>`]*$/.test(v) ? str(v, 4000) : '');
+  const team = v => (v === 'enemy' ? 'enemy' : 'ally');
+  const r = raw && typeof raw === 'object' ? raw : {};
+  return {
+    mapId: id(r.mapId),
+    tokens: (Array.isArray(r.tokens) ? r.tokens : []).slice(0, 10).map(t => ({
+      id: id(t.id) || uid(), team: team(t.team), agentId: id(t.agentId), start: pt(t.start),
+      path: (Array.isArray(t.path) ? t.path : []).slice(0, 60).map(pt), startTime: num(t.startTime), walk: !!t.walk,
+    })),
+    abilities: (Array.isArray(r.abilities) ? r.abilities : []).slice(0, 80).map(a => ({
+      id: id(a.id) || uid(), team: team(a.team), ownerId: id(a.ownerId), agentId: id(a.agentId), slot: id(a.slot),
+      name: str(a.name), icon: img(a.icon), kind: KINDS[a.kind] ? a.kind : 'util',
+      x: num(a.x), y: num(a.y), ...(a.x2 !== undefined ? { x2: num(a.x2), y2: num(a.y2) } : {}),
+      time: num(a.time), duration: Math.max(0.5, Math.min(60, num(a.duration, 10))),
+    })),
+  };
+}
 const hashSeed = str => [...String(str)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 const ui = { tool: 'select', team: 'ally', selected: null, placeAgent: null, pendingAbility: null, wallStart: null,
@@ -80,7 +105,7 @@ async function load() {
   })).sort((x, y) => x.name.localeCompare(y.name));
   agentById = new Map(agents.map(x => [x.id, x]));
   $('#ver').textContent = `เวอร์ชัน ${v.data.version.split('.').slice(0, 2).join('.')}`;
-  afterLoad();
+  return afterLoad();
 }
 
 // Other game (CS2): maps from its config, the roster roles act as agents and grenades as abilities
@@ -90,13 +115,13 @@ async function loadGame() {
     abilities: G.grenades.map(g => ({ slot: g.slot, key: g.key, name: g.name, icon: g.icon, kind: g.kind, desc: g.desc || '' })) }));
   agentById = new Map(agents.map(x => [x.id, x]));
   $('#ver').textContent = `${G.title} · ${maps.length} แมพ`;
-  afterLoad();
+  return afterLoad();
 }
 
-function afterLoad() {
+async function afterLoad() {
   $('#time').max = ROUND_TIME;
   setTime(0);
-  $('#map').innerHTML = maps.map((x, i) => `<option value="${i}">${esc(x.displayName)} (${esc(x.tacticalDescription)})</option>`).join('');
+  $('#map').innerHTML = maps.map((x, i) => `<option value="${esc(i)}">${esc(x.displayName)} (${esc(x.tacticalDescription)})</option>`).join('');
   renderAgents();
   renderFreeBar();
   if (match) {
@@ -104,10 +129,10 @@ function afterLoad() {
     $('#map').value = i;
     $('#map').disabled = true;
     renderMatchBar();
-    selectMap(i);
+    await selectMap(i);
   } else {
     const want = maps.findIndex(m => m.uuid === params.get('map'));
-    selectMap(want >= 0 ? want : 0);
+    await selectMap(want >= 0 ? want : 0);
     if (want >= 0) $('#map').value = want;
   }
 }
@@ -167,7 +192,7 @@ function renderAgents() {
   const q = $('#agent-search').value.trim().toLowerCase();
   const pool = match ? agents.filter(a => (match[ui.team] || []).includes(a.id)) : agents;
   $('#agents').innerHTML = pool.filter(a => !q || a.name.toLowerCase().includes(q) || a.role.toLowerCase().includes(q))
-    .map(a => `<button data-agent="${a.id}" title="${esc(a.name)} · ${esc(a.role)}" class="${ui.placeAgent === a.id ? 'on' : ''}"><img src="${a.icon}" alt="${esc(a.name)}"></button>`).join('');
+    .map(a => `<button data-agent="${esc(a.id)}" title="${esc(a.name)} · ${esc(a.role)}" class="${esc(ui.placeAgent === a.id ? 'on' : '')}"><img src="${esc(a.icon)}" alt="${esc(a.name)}"></button>`).join('');
 }
 
 function renderBoard() {
@@ -176,8 +201,8 @@ function renderBoard() {
   const z = Math.max(1, 640 / (svg.clientWidth || 640));
   const dead = deadAt(t);
   const parts = [`<defs><clipPath id="circ" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>`,
-    `<image class="mapimg" href="${map.displayIcon}" x="0" y="0" width="1000" height="1000"/>`];
-  if ($('#show-callouts').checked) for (const c of callouts) parts.push(`<text class="callout" x="${c.x}" y="${c.y}">${esc(c.name)}</text>`);
+    `<image class="mapimg" href="${esc(map.displayIcon)}" x="0" y="0" width="1000" height="1000"/>`];
+  if ($('#show-callouts').checked) for (const c of callouts) parts.push(`<text class="callout" x="${esc(c.x)}" y="${esc(c.y)}">${esc(c.name)}</text>`);
 
   // abilities
   for (const ab of plan.abilities) {
@@ -187,28 +212,28 @@ function renderBoard() {
     const cls = `ab ${active ? '' : 'inactive'} ${ui.selected?.id === ab.id ? 'sel' : ''}`;
     let shape;
     if (ab.kind === 'wall' && ab.x2 !== undefined) {
-      shape = `<line class="shape" x1="${ab.x}" y1="${ab.y}" x2="${ab.x2}" y2="${ab.y2}" stroke="${kind.color}" stroke-width="${9 * z}" stroke-linecap="round" opacity=".85"/>`;
+      shape = `<line class="shape" x1="${esc(ab.x)}" y1="${esc(ab.y)}" x2="${esc(ab.x2)}" y2="${esc(ab.y2)}" stroke="${esc(kind.color)}" stroke-width="${esc(9 * z)}" stroke-linecap="round" opacity=".85"/>`;
     } else {
       const r = kind.radius * k;
       const dash = ab.kind === 'flash' || ab.kind === 'recon' ? 'stroke-dasharray="6 5"' : '';
       const fillOp = ab.kind === 'smoke' ? 0.75 : 0.25;
-      shape = `<circle class="shape" cx="${ab.x}" cy="${ab.y}" r="${r}" fill="${kind.color}" fill-opacity="${fillOp}" stroke="${kind.color}" stroke-width="2" ${dash}/>`;
+      shape = `<circle class="shape" cx="${esc(ab.x)}" cy="${esc(ab.y)}" r="${esc(r)}" fill="${esc(kind.color)}" fill-opacity="${esc(fillOp)}" stroke="${esc(kind.color)}" stroke-width="2" ${dash}/>`;
     }
-    parts.push(`<g class="${cls}" data-ab="${ab.id}">${shape}<image href="${ab.icon}" x="${ab.x - 11 * z}" y="${ab.y - 11 * z}" width="${22 * z}" height="${22 * z}"/></g>`);
+    parts.push(`<g class="${esc(cls)}" data-ab="${esc(ab.id)}">${shape}<image href="${esc(ab.icon)}" x="${esc(ab.x - 11 * z)}" y="${esc(ab.y - 11 * z)}" width="${esc(22 * z)}" height="${esc(22 * z)}"/></g>`);
   }
 
   // paths
   for (const tk of plan.tokens) {
     if (!tk.path?.length) continue;
     const pts = [tk.start, ...tk.path].map(p => `${p.x},${p.y}`).join(' ');
-    parts.push(`<polyline class="path ${tk.team}" data-path="${tk.id}" points="${pts}"/>`);
+    parts.push(`<polyline class="path ${tk.team}" data-path="${esc(tk.id)}" points="${esc(pts)}"/>`);
     const end = tk.path[tk.path.length - 1];
-    parts.push(`<circle cx="${end.x}" cy="${end.y}" r="${5 * z}" fill="${tk.team === 'ally' ? '#2fd3a6' : '#ff4655'}"/>`);
+    parts.push(`<circle cx="${esc(end.x)}" cy="${esc(end.y)}" r="${esc(5 * z)}" fill="${esc(tk.team === 'ally' ? '#2fd3a6' : '#ff4655')}"/>`);
   }
 
   // kill markers from the sample simulation
   if (ui.sim) for (const ev of dead.values()) {
-    parts.push(`<line class="fight" x1="${ev.at.x - 9}" y1="${ev.at.y - 9}" x2="${ev.at.x + 9}" y2="${ev.at.y + 9}"/><line class="fight" x1="${ev.at.x + 9}" y1="${ev.at.y - 9}" x2="${ev.at.x - 9}" y2="${ev.at.y + 9}"/>`);
+    parts.push(`<line class="fight" x1="${esc(ev.at.x - 9)}" y1="${esc(ev.at.y - 9)}" x2="${esc(ev.at.x + 9)}" y2="${esc(ev.at.y + 9)}"/><line class="fight" x1="${esc(ev.at.x + 9)}" y1="${esc(ev.at.y - 9)}" x2="${esc(ev.at.x - 9)}" y2="${esc(ev.at.y + 9)}"/>`);
   }
 
   // tokens at time t
@@ -217,11 +242,11 @@ function renderBoard() {
     const p = positionAt(tk, t, k);
     const ag = agentById.get(tk.agentId);
     const sel = ui.selected?.id === tk.id ? 'sel' : '';
-    parts.push(`<g class="token ${tk.team} ${sel}" data-token="${tk.id}">
-      <circle class="ring" cx="${p.x}" cy="${p.y}" r="${17 * z}" fill="#0b1020" stroke-width="${3 * z}"/>
-      <image href="${ag?.icon}" x="${p.x - 15 * z}" y="${p.y - 15 * z}" width="${30 * z}" height="${30 * z}" clip-path="url(#circ)"/></g>`);
+    parts.push(`<g class="token ${tk.team} ${sel}" data-token="${esc(tk.id)}">
+      <circle class="ring" cx="${esc(p.x)}" cy="${esc(p.y)}" r="${esc(17 * z)}" fill="#0b1020" stroke-width="${esc(3 * z)}"/>
+      <image href="${esc(ag?.icon)}" x="${esc(p.x - 15 * z)}" y="${esc(p.y - 15 * z)}" width="${esc(30 * z)}" height="${esc(30 * z)}" clip-path="url(#circ)"/></g>`);
   }
-  if (ui.wallStart) parts.push(`<circle cx="${ui.wallStart.x}" cy="${ui.wallStart.y}" r="${6 * z}" fill="#7fd1ff"/>`);
+  if (ui.wallStart) parts.push(`<circle cx="${esc(ui.wallStart.x)}" cy="${esc(ui.wallStart.y)}" r="${esc(6 * z)}" fill="#7fd1ff"/>`);
   svg.innerHTML = parts.join('');
 }
 
@@ -230,8 +255,8 @@ function renderAbilities() {
   const ag = tk && agentById.get(tk.agentId);
   if (!ag) { $('#abilities').innerHTML = '<p class="hint">เลือกเอเจนต์บนแมพก่อน</p>'; return; }
   $('#abilities').innerHTML = `<p class="hint">${esc(ag.name)} · ${esc(ag.role)} — กดสกิลแล้วคลิกบนแมพ (วางที่เวลา ${clock(ui.time)})</p>` +
-    ag.abilities.map(a => `<button data-ability="${a.slot}" class="${ui.pendingAbility === a.slot ? 'on' : ''}" title="${esc(a.desc)}">
-      <img src="${a.icon || ''}" alt=""><span><b>${a.key}</b> ${esc(a.name)}<small>${KINDS[a.kind].label}</small></span></button>`).join('');
+    ag.abilities.map(a => `<button data-ability="${esc(a.slot)}" class="${esc(ui.pendingAbility === a.slot ? 'on' : '')}" title="${esc(a.desc)}">
+      <img src="${esc(a.icon || '')}" alt=""><span><b>${a.key}</b> ${esc(a.name)}<small>${KINDS[a.kind].label}</small></span></button>`).join('');
 }
 
 function renderProps() {
@@ -244,7 +269,7 @@ function renderProps() {
     const dur = pathDuration(tk, k);
     const death = ui.sim?.deathRate.get(tk.id);
     el.innerHTML = `<p><b>${esc(ag?.name)}</b> · ${tk.team === 'ally' ? 'ทีมเรา' : 'ศัตรู'}</p>
-      <label>เริ่มเดินที่วินาที <input type="number" data-prop="startTime" value="${tk.startTime || 0}" min="0" max="100" step="0.5"></label>
+      <label>เริ่มเดินที่วินาที <input type="number" data-prop="startTime" value="${esc(tk.startTime || 0)}" min="0" max="100" step="0.5"></label>
       <label class="inline"><input type="checkbox" data-prop="walk" ${tk.walk ? 'checked' : ''}> เดินเงียบ (Shift)</label>
       <p class="hint">เส้นทาง ${tk.path?.length || 0} จุด · ใช้เวลา ${dur.toFixed(1)} วิ · ถึงที่หมาย ${clock((tk.startTime || 0) + dur)}
         · จุดปัจจุบัน: ${esc(nearestCallout(positionAt(tk, ui.time, k))?.name)}</p>
@@ -253,9 +278,9 @@ function renderProps() {
   } else {
     const ab = abilityById(sel.id); if (!ab) return;
     el.innerHTML = `<p><b>${esc(ab.name)}</b> · ${esc(agentById.get(ab.agentId)?.name)}</p>
-      <label>ประเภท <select data-prop="kind">${Object.entries(KINDS).map(([kk, v]) => `<option value="${kk}" ${kk === ab.kind ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
-      <label>ใช้ที่วินาที <input type="number" data-prop="time" value="${ab.time}" min="0" max="100" step="0.5"></label>
-      <label>อยู่นาน (วิ) <input type="number" data-prop="duration" value="${ab.duration}" min="0.5" max="60" step="0.5"></label>
+      <label>ประเภท <select data-prop="kind">${Object.entries(KINDS).map(([kk, v]) => `<option value="${esc(kk)}" ${kk === ab.kind ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
+      <label>ใช้ที่วินาที <input type="number" data-prop="time" value="${esc(ab.time)}" min="0" max="100" step="0.5"></label>
+      <label>อยู่นาน (วิ) <input type="number" data-prop="duration" value="${esc(ab.duration)}" min="0.5" max="60" step="0.5"></label>
       <p class="hint">ใช้ตอนเวลาเหลือ ${clock(ab.time)} หมดตอน ${clock(ab.time + ab.duration)}</p>
       <button data-act="delete">ลบสกิลนี้</button>`;
   }
@@ -269,7 +294,7 @@ function renderSim() {
     ${s.firstFightTime !== null ? `· ปะทะแรกบ่อยสุดตอน ${clock(s.firstFightTime)}` : '· ไม่มีการปะทะ (หมดเวลา = ฝั่งรับชนะ)'}</p>
     <p class="hint">กด ▶ เพื่อดูรอบตัวอย่าง (กากบาท = จุดที่มีคนตาย)</p>`;
   const name = tk => esc(agentById.get(tk.agentId)?.name);
-  $('#sim-log').innerHTML = s.sample.events.map(ev => `<div class="${ev.winner.team === 'ally' ? 'win' : 'loss'}">
+  $('#sim-log').innerHTML = s.sample.events.map(ev => `<div class="${esc(ev.winner.team === 'ally' ? 'win' : 'loss')}">
     ${clock(ev.t)} ${name(ev.winner)} ฆ่า ${name(ev.loser)} ที่ ${esc(nearestCallout(ev.at)?.name)}
     (โอกาสฝั่งเรา ${(ev.p * 100).toFixed(0)}%${ev.reasons.length ? ' · ' + ev.reasons.join(', ') : ''})</div>`).join('') +
     `<div>${s.sample.winner === 'ally' ? 'รอบตัวอย่าง: ทีมเราชนะ' : 'รอบตัวอย่าง: ศัตรูชนะ'}</div>`;
@@ -429,7 +454,7 @@ function openLibrary() {
   const mapName = id => maps.find(m => m.uuid === id)?.displayName || '?';
   const when = p => (p?.savedAt ? new Date(p.savedAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : '');
   const pathTxt = key => (key ? [...key].map(c => (c === 'W' ? 'ชนะ' : 'แพ้')).join('→') : 'เริ่มแมพ');
-  let matchHtml = '<p class="hint">ยังไม่ได้ดราฟแมตช์ — <a href="${ECO}">ไปดราฟ</a> แล้วกดปุ่ม 🗺 ในแผนผังเพื่อวางแผนแต่ละตา</p>';
+  let matchHtml = '<p class="hint">ยังไม่ได้ดราฟแมตช์ — <a href="${esc(ECO)}">ไปดราฟ</a> แล้วกดปุ่ม 🗺 ในแผนผังเพื่อวางแผนแต่ละตา</p>';
   if (si) {
     matchHtml = si.games.map((g, gi) => {
       const prefix = `${NODE_PREFIX}${gi}-`;
@@ -441,12 +466,12 @@ function openLibrary() {
         const p = JSON.parse(localStorage.getItem(prefix + k) || '{}');
         const r = roundOf(si, gi, k);
         const cur = match && gi === matchGame && k === matchNode;
-        return `<li class="${cur ? 'cur' : ''}"><a href="${plannerLink(gi, k, si)}"><b>ตา ${r.n}</b> · ${r.side === 'atk' ? 'บุก' : 'รับ'} · ${pathTxt(k)}</a>
+        return `<li class="${esc(cur ? 'cur' : '')}"><a href="${esc(plannerLink(gi, k, si))}"><b>ตา ${r.n}</b> · ${r.side === 'atk' ? 'บุก' : 'รับ'} · ${pathTxt(k)}</a>
           <small>${p.abilities?.length || 0} สกิล · ${p.tokens?.filter(t => t.path?.length).length || 0} เส้นทาง · ${when(p)}</small>
-          <button class="mini" data-del="${prefix + k}" title="ลบแผนนี้">ลบ</button></li>`;
+          <button class="mini" data-del="${esc(prefix + k)}" title="ลบแผนนี้">ลบ</button></li>`;
       }).join('');
       return `<div class="lib-game"><h4>แมพ ${gi + 1}: ${esc(mapName(g.mapId))}
-          <a class="mini" href="${plannerLink(gi, nextKey, si)}">เปิดแผนรอบถัดไป (ตา ${roundOf(si, gi, nextKey).n})</a></h4>
+          <a class="mini" href="${esc(plannerLink(gi, nextKey, si))}">เปิดแผนรอบถัดไป (ตา ${roundOf(si, gi, nextKey).n})</a></h4>
         ${items ? `<ul class="lib-list">${items}</ul>` : '<p class="hint">ยังไม่มีแผนของแมพนี้</p>'}</div>`;
     }).join('');
   }
@@ -461,8 +486,8 @@ function openLibrary() {
     <section><h3>บันทึกแผนนี้เป็นชื่อ</h3>
       <div class="lib-save"><input id="save-name" placeholder="เช่น ${esc(map?.displayName || '')} A split เร็ว"><button class="savebtn" id="save-named">💾 บันทึกเป็นชื่อนี้</button></div></section>
     <section><h3>แผนของแมตช์ (แยกตามตา)</h3>${matchHtml}</section>
-    <section><h3>แผนที่ตั้งชื่อไว้</h3>${nm.length ? `<ul class="lib-list">${nm.map((p, i) => `<li><button class="linkbtn" data-load-named="${i}"><b>${esc(p.name)}</b> · ${esc(mapName(p.mapId))}</button>
-      <small>${p.plan.abilities?.length || 0} สกิล · ${when(p)}</small><button class="mini" data-del-named="${i}">ลบ</button></li>`).join('')}</ul>` : '<p class="hint">ยังไม่มี</p>'}</section>
+    <section><h3>แผนที่ตั้งชื่อไว้</h3>${nm.length ? `<ul class="lib-list">${nm.map((p, i) => `<li><button class="linkbtn" data-load-named="${esc(i)}"><b>${esc(p.name)}</b> · ${esc(mapName(p.mapId))}</button>
+      <small>${p.plan.abilities?.length || 0} สกิล · ${when(p)}</small><button class="mini" data-del-named="${esc(i)}">ลบ</button></li>`).join('')}</ul>` : '<p class="hint">ยังไม่มี</p>'}</section>
     <section><h3>แผนโหมดอิสระ (แยกตามแมพ)</h3>${free ? `<ul class="lib-list">${free}</ul>` : '<p class="hint">ยังไม่มี</p>'}</section>
   </div>`;
   $('#library').showModal();
@@ -498,7 +523,7 @@ $('#export').onclick = () => {
 $('#import').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
-    const p = JSON.parse(await f.text());
+    const p = sanitizePlan(JSON.parse(await f.text()));
     const i = maps.findIndex(m => m.uuid === p.mapId);
     if (i >= 0) { $('#map').value = i; await selectMap(i); }
     snapshot(); plan = p; renderAll();
@@ -573,10 +598,10 @@ function renderFreeBar() {
     info.innerHTML = '<b class="bad">ไม่พบข้อมูลดราฟของแมพนี้</b> — กลับไปดราฟให้ครบ แล้วกดปุ่ม 🗺 ในแผนผังอีกครั้ง';
     return;
   }
-  if (!si) { info.innerHTML = '<b>โหมดอิสระ</b> · ยังไม่ได้ดราฟ — <a href="${ECO}">ไปดราฟทีม</a> เพื่อให้ใส่ตัวละครจากดราฟอัตโนมัติ'; return; }
+  if (!si) { info.innerHTML = '<b>โหมดอิสระ</b> · ยังไม่ได้ดราฟ — <a href="${esc(ECO)}">ไปดราฟทีม</a> เพื่อให้ใส่ตัวละครจากดราฟอัตโนมัติ'; return; }
   const g = Math.min(si.saved.gameIdx || 0, si.games.length - 1);
   const key = (si.saved.games?.[g]?.rounds || []).map(r => r.result).join('');
-  info.innerHTML = `<b>โหมดอิสระ</b> (ไม่ผูกกับรอบ) · <a href="${plannerLink(g, key, si)}">เปิดแผนรอบถัดไปของแมตช์ (แมพ ${g + 1} ตา ${roundOf(si, g, key).n}) →</a>`;
+  info.innerHTML = `<b>โหมดอิสระ</b> (ไม่ผูกกับรอบ) · <a href="${esc(plannerLink(g, key, si))}">เปิดแผนรอบถัดไปของแมตช์ (แมพ ${g + 1} ตา ${roundOf(si, g, key).n}) →</a>`;
 }
 
 function renderMatchBar() {
@@ -632,4 +657,49 @@ window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer
 
 // ?library opens the saved-plans list right away (link from other pages)
 const openLibOnLoad = params.has('library');
-load().then(() => { if (openLibOnLoad) openLibrary(); }).catch(err => hint('โหลดข้อมูลไม่สำเร็จ: ' + err.message));
+// ---------- share a plan as a link ----------
+// The plan is compressed into the part after '#', which browsers never send to the server.
+const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64url = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function pack(obj) {
+  const stream = new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return b64url(new Uint8Array(await new Response(stream).arrayBuffer()));
+}
+async function unpack(str) {
+  const stream = new Blob([unb64url(str)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return JSON.parse(await new Response(stream).text());
+}
+$('#share-plan').onclick = async () => {
+  try {
+    const data = await pack({ v: 1, game: G?.id || 'val', mapId: map.uuid, plan: { tokens: plan.tokens, abilities: plan.abilities } });
+    const url = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}${PLANNER}?map=${encodeURIComponent(map.uuid)}#p=${data}`;
+    const copied = await navigator.clipboard.writeText(url).then(() => true, () => false);
+    $('#hint').innerHTML = `${copied ? '✓ คัดลอกลิงก์แชร์แล้ว ส่งให้เพื่อนร่วมทีมได้เลย' : 'คัดลอกลิงก์นี้ส่งให้ทีม'}:
+      <input class="share-url" readonly value="${esc(url)}" onfocus="this.select()">`;
+  } catch (e) { hint('สร้างลิงก์ไม่สำเร็จ: ' + e.message); }
+};
+async function openSharedPlan() {
+  const m = /#p=([\w-]+)/.exec(location.hash);
+  if (!m) return;
+  try {
+    const data = await unpack(m[1]);
+    if ((data.game || 'val') !== (G?.id || 'val')) { hint('ลิงก์นี้เป็นแผนของเกมอื่น'); return; }
+    const p = sanitizePlan({ ...data.plan, mapId: data.mapId });
+    const i = maps.findIndex(x => x.uuid === p.mapId);
+    if (i < 0) { hint('ไม่พบแมพของแผนนี้'); return; }
+    if (!match) { $('#map').value = i; await selectMap(i); }
+    snapshot(); plan = { ...p, mapId: map.uuid }; ui.dirty = false; ui.selected = null; renderAll();
+    hint('เปิดแผนจากลิงก์แชร์แล้ว — แก้ไขแล้วระบบจะบันทึกให้ หรือกด "บันทึก" / "📂 บันทึกเป็นชื่อ" เพื่อเก็บไว้');
+  } catch { hint('ลิงก์แชร์ไม่ถูกต้องหรือไม่สมบูรณ์'); }
+}
+
+load().then(async () => { await openSharedPlan(); if (openLibOnLoad) openLibrary(); }).catch(err => hint('โหลดข้อมูลไม่สำเร็จ: ' + err.message));
+
+// ---------- first-visit guide ----------
+registerGuide(G ? G.id + '-planner' : 'val-planner', 'วิธีใช้หน้าวางแผนแมพ', [
+  ['วางตัวละคร', 'เลือกฝั่ง (ทีมเรา/ศัตรู) แล้วกดรูปทางซ้าย จากนั้นคลิกบนแมพ ลากเพื่อย้ายได้ (ถ้าเปิดจากแผนแมตช์ ระบบวางให้อัตโนมัติ)'],
+  ['วาดเส้นทาง', 'เลือกตัวละคร → เครื่องมือ "เส้นทาง" → คลิกบนแมพทีละจุด ตั้งเวลาเริ่มเดินได้ทางขวา'],
+  ['วางสกิล/ระเบิด', 'เลือกตัวละคร → กดสกิลทางขวา → คลิกบนแมพ (กำแพงคลิก 2 จุด) ระบบจะใช้เวลาปัจจุบันบนไทม์ไลน์'],
+  ['ดูแผนเคลื่อนที่', 'กด ▶ เพื่อเล่นตามเวลาจริง หรือ "จำลองการปะทะ 200 รอบ" เพื่อดู % ชนะ'],
+  ['บันทึกและแชร์', 'บันทึกอัตโนมัติทุกครั้งที่แก้ · กด 🔗 แชร์แผน เพื่อได้ลิงก์ส่งให้ทีม · 📂 เปิดแผนที่บันทึกไว้'],
+]);

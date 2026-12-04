@@ -112,3 +112,5 @@ button { font: inherit; }
 .lib-list small { color: var(--muted); font-size: 12px; margin-left: auto; }
 .board-wrap:fullscreen { background: var(--bg); padding: 10px; }
 .board-wrap:fullscreen #board { max-height: calc(100vh - 120px); }
+
+.share-url { width: min(560px, 100%); margin-left: 6px; background: var(--bg); color: var(--text); border: 1px solid var(--line); padding: 4px 8px; font: inherit; font-size: 12px; }

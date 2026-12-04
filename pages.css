@@ -1,0 +1,15 @@
+/* about / privacy pages + shared guide dialog */
+.doc { max-width: 860px; padding-top: 24px; padding-bottom: 40px; line-height: 1.75; }
+.doc h1 { color: var(--accent); }
+.doc h2 { margin-top: 28px; font-size: 20px; }
+.doc a { color: var(--accent2); }
+.doc ul { padding-left: 20px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.card.link { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text); margin: 0; }
+.card.link:hover { border-color: var(--accent); }
+.card.link span { color: var(--muted); font-size: 13px; }
+.support { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.support-items { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.support figure { margin: 0; text-align: center; }
+.support img { border-radius: 8px; background: #fff; padding: 6px; }
+.btn { display: inline-block; background: var(--accent); color: #1b1608; font-weight: 700; padding: 8px 16px; border-radius: 8px; text-decoration: none; }

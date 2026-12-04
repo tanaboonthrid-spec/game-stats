@@ -1,3 +1,4 @@
+import { registerGuide } from './guide.js';
 import { loadData } from './data.js';
 import { evaluate, isApChampion } from './calc.js';
 import { STAGES, spellsAt, stageBuilds, fixedItems } from './lol-core.js';
@@ -17,7 +18,7 @@ const cache = new Map();
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fmt = (n, d = 0) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-const itemIcons = items => items.map(i => `<img class="item" src="${i.icon}" title="${esc(i.name)} (${i.gold}g)" alt="${esc(i.name)}">`).join('');
+const itemIcons = items => items.map(i => `<img class="item" src="${esc(i.icon)}" title="${esc(i.name)} (${i.gold}g)" alt="${esc(i.name)}">`).join('');
 const score = b => b[state.metric];
 
 // The ranking page ranks damage, so tanks are ranked with a damage build too.
@@ -68,21 +69,21 @@ function filtered(rows) {
 
 function renderControls() {
   $('#phases').innerHTML = STAGES.map((s, i) =>
-    `<button class="tab ${i === state.stage ? 'on' : ''}" data-stage="${i}">${s.label}<small>${s.desc}</small></button>`).join('');
+    `<button class="tab ${i === state.stage ? 'on' : ''}" data-stage="${esc(i)}">${s.label}<small>${s.desc}</small></button>`).join('');
   $('#metrics').innerHTML = Object.entries(METRICS).map(([k, m]) =>
-    `<button class="chip ${k === state.metric ? 'on' : ''}" data-metric="${k}">${m.label}<small>${m.desc}</small></button>`).join('');
+    `<button class="chip ${k === state.metric ? 'on' : ''}" data-metric="${esc(k)}">${m.label}<small>${m.desc}</small></button>`).join('');
   const t = STAGES[state.stage].targets;
   $('#targets').innerHTML = Object.keys(TARGET_LABEL).map(k =>
-    `<button class="chip ${k === state.target ? 'on' : ''}" data-target="${k}">${TARGET_LABEL[k]}<small>HP ${fmt(t[k].hp)} · เกราะ ${t[k].armor} · ต้านเวท ${t[k].mr}</small></button>`).join('');
+    `<button class="chip ${k === state.target ? 'on' : ''}" data-target="${esc(k)}">${TARGET_LABEL[k]}<small>HP ${fmt(t[k].hp)} · เกราะ ${t[k].armor} · ต้านเวท ${t[k].mr}</small></button>`).join('');
   $('#classes').innerHTML = Object.entries(CLASS_LABEL).map(([k, l]) =>
-    `<button class="chip ${k === state.cls ? 'on' : ''}" data-cls="${k}">${l}</button>`).join('');
+    `<button class="chip ${k === state.cls ? 'on' : ''}" data-cls="${esc(k)}">${l}</button>`).join('');
   $('#col-score').textContent = state.metric === 'burst' ? 'ดาเมจคอมโบ' : 'DPS';
   $('#col-result').textContent = state.metric === 'burst' ? '% เลือดเป้า' : 'ฆ่าใน';
 }
 
 function resultCell(b) {
   return state.metric === 'burst'
-    ? `<span class="${b.burstPct >= 1 ? 'kill' : ''}">${fmt(b.burstPct * 100)}%${b.burstPct >= 1 ? ' ☠' : ''}</span>`
+    ? `<span class="${esc(b.burstPct >= 1 ? 'kill' : '')}">${fmt(b.burstPct * 100)}%${b.burstPct >= 1 ? ' ☠' : ''}</span>`
     : `${fmt(b.ttk, 2)} วิ`;
 }
 
@@ -91,9 +92,9 @@ function renderTable(rows) {
   $('#count').textContent = `${list.length} ตัว`;
   $('#champ-body').innerHTML = list.map((r, i) => {
     const b = r.best;
-    return `<tr data-id="${r.champ.id}" class="${state.selected === r.champ.id ? 'sel' : ''}">
+    return `<tr data-id="${esc(r.champ.id)}" class="${esc(state.selected === r.champ.id ? 'sel' : '')}">
       <td class="rank">${i + 1}</td>
-      <td class="champ"><img src="${r.champ.icon}" alt=""><div><b>${esc(r.champ.name)}</b>
+      <td class="champ"><img src="${esc(r.champ.icon)}" alt=""><div><b>${esc(r.champ.name)}</b>
         <small>${r.champ.tags.map(t => CLASS_LABEL[t] || t).join(' · ')} · ${r.mode.toUpperCase()}${r.noSpells ? ' · <span class="warn">ไม่มีข้อมูลสกิล</span>' : ''}</small></div></td>
       <td class="num"><b>${fmt(score(b))}</b></td><td class="num">${resultCell(b)}</td>
       <td class="build">${itemIcons(b.items)}</td></tr>`;
@@ -108,7 +109,7 @@ function spikeChart(champId) {
     return { s, v: score(r.best), rank: r.overallRank, total: rows.length, items: r.best.items };
   });
   const max = Math.max(...pts.map(p => p.v)) || 1;
-  return `<div class="spike">${pts.map((p, i) => `<div class="spike-col ${i === state.stage ? 'on' : ''}" data-stage="${i}">
+  return `<div class="spike">${pts.map((p, i) => `<div class="spike-col ${i === state.stage ? 'on' : ''}" data-stage="${esc(i)}">
       <div class="spike-rank">#${p.rank}</div>
       <div class="spike-bar"><div style="height:${(p.v / max * 100).toFixed(1)}%"></div></div>
       <b>${fmt(p.v)}</b><small>${p.s.label}</small></div>`).join('')}</div>
@@ -122,7 +123,7 @@ function renderDetail(rows) {
   el.hidden = false;
   const st = STAGES[state.stage];
   const b = r.best, s = b.stats;
-  el.innerHTML = `<div class="detail-head"><img src="${r.champ.icon}" alt=""><div>
+  el.innerHTML = `<div class="detail-head"><img src="${esc(r.champ.icon)}" alt=""><div>
       <h3>${esc(r.champ.name)} <small>${esc(r.champ.title)}</small></h3>
       <p>อันดับ ${r.overallRank} จาก ${rows.length} ตัว · ${st.label} · ${METRICS[state.metric].label} · เป้า: ${TARGET_LABEL[state.target]}</p></div>
       <button class="close" aria-label="ปิด">✕</button></div>
@@ -142,7 +143,7 @@ function renderItems(rows) {
   const list = itemRanking(state.stage, state.target, filtered(rows)).slice(0, 15);
   $('#item-scope').textContent = `เพิ่ม${state.metric === 'burst' ? 'ดาเมจคอมโบ' : ' DPS'} เฉลี่ยเมื่อใส่ไอเทมนี้ 1 ชิ้น · ${STAGES[state.stage].label}`;
   $('#item-body').innerHTML = list.map((x, i) => `<tr><td class="rank">${i + 1}</td>
-    <td class="champ"><img src="${x.item.icon}" alt=""><div><b>${esc(x.item.name)}</b><small>ใช้ได้กับ ${x.users} ตัว</small></div></td>
+    <td class="champ"><img src="${esc(x.item.icon)}" alt=""><div><b>${esc(x.item.name)}</b><small>ใช้ได้กับ ${x.users} ตัว</small></div></td>
     <td>${fmt(x.item.gold)}g</td><td class="num"><b>+${fmt(x.gain)}</b></td><td class="num">+${fmt(x.perK, 1)}</td></tr>`).join('');
 }
 
@@ -183,3 +184,10 @@ loadData().then(d => {
 }).catch(err => {
   $('#status').textContent = 'โหลดข้อมูลจาก Riot ไม่สำเร็จ: ' + err.message;
 });
+
+// ---------- first-visit guide ----------
+registerGuide('lol-rank', 'วิธีใช้หน้าจัดอันดับดาเมจ', [
+  ['เลือกช่วงเกม', 'แท็บต้นเกม / มีของ 1–5 ชิ้น (เลเวลปรับตามช่วงให้อัตโนมัติ)'],
+  ['เลือกวิธีวัด', 'เบิร์ส = สกิลทุกสกิล 1 ครั้ง + ตี 1 ที · DPS = ดาเมจต่อเนื่อง · เลือกเป้าตัวบาง/กึ่งแทงค์/แทงค์'],
+  ['ดูรายละเอียด', 'กดชื่อแชมเปี้ยนเพื่อดูกราฟความแรงตามจำนวนไอเทม และ 5 บิลด์ที่แรงที่สุด'],
+]);

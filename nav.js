@@ -8,6 +8,7 @@ const LINKS = [
   ['valorant-eco.html', 'Valorant ดราฟ/แผนแมตช์'],
   ['cs2.html', 'CS2 วางแผนแมพ'],
   ['cs2-eco.html', 'CS2 แบน/พิก/แผนแมตช์'],
+  ['about.html', 'เกี่ยวกับ'],
 ];
 
 export function renderNav() {

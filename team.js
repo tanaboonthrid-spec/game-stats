@@ -1,3 +1,4 @@
+import { registerGuide } from './guide.js';
 import { loadData } from './data.js';
 import { rng } from './valorant-sim.js';
 import { STAGES, autoMode, buildPath } from './lol-core.js';
@@ -52,26 +53,26 @@ function unitAt(slot, stage) {
 
 // ---------- team editor ----------
 function itemOptions(pool, sel) {
-  return `<option value="">(อัตโนมัติ)</option>` + pool.map(i => `<option value="${i.id}" ${i.id === sel ? 'selected' : ''}>${esc(i.name)}</option>`).join('');
+  return `<option value="">(อัตโนมัติ)</option>` + pool.map(i => `<option value="${esc(i.id)}" ${i.id === sel ? 'selected' : ''}>${esc(i.name)}</option>`).join('');
 }
 
 function renderTeam(side) {
   $('#team-' + side).innerHTML = state[side].map((s, i) => {
     const c = byId.get(s.id);
     const { mode, prof } = c ? profileOf(s) : {};
-    const lv = [-3, -2, -1, 0, 1, 2, 3].map(v => `<option value="${v}" ${v === s.lvl ? 'selected' : ''}>เลเวล ${v > 0 ? '+' : ''}${v}</option>`).join('');
-    const it = [-2, -1, 0, 1, 2].map(v => `<option value="${v}" ${v === s.itm ? 'selected' : ''}>ของ ${v > 0 ? '+' : ''}${v}</option>`).join('');
+    const lv = [-3, -2, -1, 0, 1, 2, 3].map(v => `<option value="${esc(v)}" ${v === s.lvl ? 'selected' : ''}>เลเวล ${v > 0 ? '+' : ''}${v}</option>`).join('');
+    const it = [-2, -1, 0, 1, 2].map(v => `<option value="${esc(v)}" ${v === s.itm ? 'selected' : ''}>ของ ${v > 0 ? '+' : ''}${v}</option>`).join('');
     const path = c ? itemPath(s) : [];
-    return `<div class="slot" data-side="${side}" data-i="${i}">
-      <img class="pic" src="${c?.icon || ''}" alt="">
+    return `<div class="slot" data-side="${esc(side)}" data-i="${esc(i)}">
+      <img class="pic" src="${esc(c?.icon || '')}" alt="">
       <span class="role">${ROLES[i]}</span>
       <input list="champ-list" data-f="name" value="${esc(c?.name || '')}" placeholder="ชื่อแชมเปี้ยน">
-      <select data-f="mode" title="สายบิลด์">${Object.entries(MODE_LABEL).map(([k, l]) => `<option value="${k}" ${k === s.mode ? 'selected' : ''}>${k === 'auto' && c ? `อัตโนมัติ (${MODE_LABEL[mode]})` : l}</option>`).join('')}</select>
+      <select data-f="mode" title="สายบิลด์">${Object.entries(MODE_LABEL).map(([k, l]) => `<option value="${esc(k)}" ${k === s.mode ? 'selected' : ''}>${k === 'auto' && c ? `อัตโนมัติ (${MODE_LABEL[mode]})` : l}</option>`).join('')}</select>
       <select data-f="lvl" title="เลเวลนำ/ตามจากค่าปกติ">${lv}</select>
       <select data-f="itm" title="ไอเทมนำ/ตามจากค่าปกติ">${it}</select>
-      <button data-f="open" class="${s.open ? 'on' : ''}" title="เลือกไอเทมเอง">⚙</button>
-      <div class="auto">ลำดับของ: ${path.map(x => `<img src="${x.icon}" title="${esc(x.name)}" alt="">`).join(' → ')}</div>
-      ${s.open && prof ? `<div class="custom">${[0, 1, 2, 3, 4].map(k => `<select data-f="custom" data-k="${k}" title="ชิ้นที่ ${k + 1}">${itemOptions(prof.pool, s.custom[k])}</select>`).join('')}</div>` : ''}
+      <button data-f="open" class="${esc(s.open ? 'on' : '')}" title="เลือกไอเทมเอง">⚙</button>
+      <div class="auto">ลำดับของ: ${path.map(x => `<img src="${esc(x.icon)}" title="${esc(x.name)}" alt="">`).join(' → ')}</div>
+      ${s.open && prof ? `<div class="custom">${[0, 1, 2, 3, 4].map(k => `<select data-f="custom" data-k="${esc(k)}" title="ชิ้นที่ ${k + 1}">${itemOptions(prof.pool, s.custom[k])}</select>`).join('')}</div>` : ''}
     </div>`;
   }).join('');
 }
@@ -134,7 +135,7 @@ function run() {
 
 function vs(a, b, d = 0, lowerIsBetter = false) {
   const better = lowerIsBetter ? a < b : a > b;
-  return `<span class="vs"><span class="${better ? 'good' : 'bad'}">${fmt(a, d)}</span> / ${fmt(b, d)}</span>`;
+  return `<span class="vs"><span class="${esc(better ? 'good' : 'bad')}">${fmt(a, d)}</span> / ${fmt(b, d)}</span>`;
 }
 
 function renderResults() {
@@ -143,9 +144,9 @@ function renderResults() {
     const a = r.sumA, b = r.sumB;
     const faster = a.killAll < b.killAll ? `<span class="good">ทีมเรา เร็วกว่า ${fmt(b.killAll - a.killAll, 1)} วิ</span>` : `<span class="bad">ศัตรู เร็วกว่า ${fmt(a.killAll - b.killAll, 1)} วิ</span>`;
     const advTxt = r.advantage >= 0 ? `<span class="good">เรา +${pct(r.advantage)}</span>` : `<span class="bad">ศัตรู +${pct(-r.advantage)}</span>`;
-    return `<tr data-stage="${i}" class="${i === selStage ? 'sel' : ''}">
+    return `<tr data-stage="${esc(i)}" class="${esc(i === selStage ? 'sel' : '')}">
       <td><b>${r.st.label}</b><br><small class="hint">${r.st.desc}</small></td>
-      <td><div class="wr"><b class="${r.winRate >= 0.5 ? 'good' : 'bad'}">${pct(r.winRate)}</b><div class="bar"><div style="width:${r.winRate * 100}%"></div></div></div></td>
+      <td><div class="wr"><b class="${esc(r.winRate >= 0.5 ? 'good' : 'bad')}">${pct(r.winRate)}</b><div class="bar"><div style="width:${r.winRate * 100}%"></div></div></div></td>
       <td>${advTxt}<br><small class="hint">เลือดเหลือหลังไฟต์</small></td>
       <td>${vs(a.power, b.power)}</td><td>${vs(a.dps, b.dps)}</td><td>${vs(a.burst, b.burst)}</td>
       <td>${vs(a.killAll, b.killAll, 1, true)} วิ</td><td>${faster}</td>
@@ -158,10 +159,10 @@ function renderStage() {
   const r = results[selStage];
   const side = (units, dealt, death, title, cls) => {
     const total = dealt.reduce((s, x) => s + x, 0) || 1;
-    return `<div><h3 class="${cls}">${title}</h3>${units.map((u, i) => `<div class="unit">
-      <img class="pic" src="${u.champ.icon}" alt=""><div>
+    return `<div><h3 class="${esc(cls)}">${title}</h3>${units.map((u, i) => `<div class="unit">
+      <img class="pic" src="${esc(u.champ.icon)}" alt=""><div>
         <b>${esc(u.champ.name)}</b> <small style="display:inline">เลเวล ${u.level}</small>
-        <div class="items">${u.items.map(x => `<img src="${x.icon}" title="${esc(x.name)}" alt="">`).join('')}</div>
+        <div class="items">${u.items.map(x => `<img src="${esc(x.icon)}" title="${esc(x.name)}" alt="">`).join('')}</div>
         <small>HP ${fmt(u.stats.hp)} · เกราะ ${fmt(u.stats.armor)} · ต้านเวท ${fmt(u.stats.mr)} · AD ${fmt(u.stats.ad)} · AP ${fmt(u.stats.ap)}</small>
         <small>ทำดาเมจเฉลี่ย ${fmt(dealt[i])} (${pct(dealt[i] / total)} ของทีม) · ตาย ${pct(death[i])} ของไฟต์</small>
         <div class="share"><div style="width:${dealt[i] / total * 100}%"></div></div>
@@ -181,3 +182,10 @@ loadData().then(d => {
   $('#status').textContent = 'กำลังคำนวณบิลด์…';
   setTimeout(() => { renderTeam('ally'); renderTeam('enemy'); run(); }, 10);
 }).catch(err => { $('#status').textContent = 'โหลดข้อมูลไม่สำเร็จ: ' + err.message; });
+
+// ---------- first-visit guide ----------
+registerGuide('lol-team', 'วิธีใช้หน้าจัดทีม 5v5', [
+  ['เลือกแชมเปี้ยน', 'พิมพ์ชื่อในช่องของแต่ละเลน ทั้งทีมเราและศัตรู (หรือกด "สุ่ม")'],
+  ['ปรับละเอียด', 'แต่ละคนเลือกสายบิลด์ AD/AP/แทงค์ เลเวลนำ/ตาม ของนำ/ตาม และกด ⚙ เพื่อเลือกไอเทมเอง'],
+  ['อ่านผล', 'ตารางบอกโอกาสชนะไฟต์ทีม ได้เปรียบ ค่าพลังรวม และใครออกดาเมจเร็วกว่า ตอนมีของ 0–5 ชิ้น กดแถวเพื่อดูรายตัว'],
+]);
