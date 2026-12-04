@@ -1,5 +1,5 @@
 import { registerGuide } from './guide.js';
-import { loadData } from './data.js';
+import { loadData, publicPatch } from './data.js';
 import { rng } from './valorant-sim.js';
 import { STAGES, autoMode, buildPath } from './lol-core.js';
 import { snapshot, monteCarlo } from './lol-team.js';
@@ -176,7 +176,7 @@ loadData().then(d => {
   data = d;
   byId = new Map(d.champions.map(c => [c.id, c]));
   byName = new Map(d.champions.map(c => [c.name.toLowerCase(), c]));
-  $('#patch').textContent = `แพตช์ ${d.version}`;
+  $('#patch').textContent = `แพตช์ ${publicPatch(d.version)}`;
   $('#champ-list').innerHTML = d.champions.map(c => `<option value="${esc(c.name)}">`).join('');
   for (const side of ['ally', 'enemy']) state[side] = state[side].filter(s => byId.has(s.id));
   $('#status').textContent = 'กำลังคำนวณบิลด์…';

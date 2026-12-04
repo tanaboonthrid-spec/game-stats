@@ -45,6 +45,26 @@ def live_set(data):
     return max(regular, key=lambda s: s['number'])
 
 
+DD = 'https://ddragon.leagueoflegends.com'
+
+
+def ddragon_roster():
+    """Data Dragon often gets a new set's roster (names, costs, icons, trait names) before
+    CommunityDragon publishes full stats. Returns (set_number, champions, traits, version)."""
+    v = get(f'{DD}/api/versions.json', None, None)[0]
+    champs = get(f'{DD}/cdn/{v}/data/en_US/tft-champion.json', None, None)['data']
+    traits = get(f'{DD}/cdn/{v}/data/en_US/tft-trait.json', None, None)['data']
+    nums = [int(m.group(1)) for k in champs for m in [re.search(r'(\d{2})(?!.*\d)', k)] if m]
+    set_no = max(set(nums), key=nums.count) if nums else 0
+    out_c = [{'id': c['id'], 'name': c['name'], 'cost': c.get('cost') or c.get('tier') or 0, 'traits': [],
+              'icon': f"{DD}/cdn/{v}/img/tft-champion/{c['image'].get('icon') or c['image']['full']}",
+              'stats': None, 'ability': None}
+             for c in champs.values() if 1 <= (c.get('cost') or 0) <= 5]
+    out_t = [{'name': t['name'], 'desc': '', 'icon': f"{DD}/cdn/{v}/img/tft-trait/{t['image']['full']}", 'breakpoints': []}
+             for t in traits.values()]
+    return set_no, out_c, out_t, v
+
+
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     cache = sys.argv[1] if len(sys.argv) > 1 else None
@@ -89,6 +109,20 @@ def main():
                       'effects': {k: v for k, v in (it.get('effects') or {}).items() if isinstance(v, (int, float)) and not k.startswith('{')}})
 
     out = {'version': meta['version'].split('+')[0], 'set': s['number'], 'champions': champs, 'traits': traits, 'items': items}
+
+    # A newer set on Data Dragon than on CommunityDragon = the set just launched: publish its roster now,
+    # full stats arrive automatically on a later daily run once CommunityDragon updates.
+    try:
+        dd_set, dd_champs, dd_traits, dd_v = ddragon_roster()
+    except Exception as e:  # noqa: BLE001
+        dd_set = 0
+        print('Data Dragon roster check failed:', e)
+    if dd_set > s['number'] and dd_champs:
+        out = {'version': dd_v, 'set': dd_set, 'partial': True, 'champions': dd_champs, 'traits': dd_traits, 'items': [],
+               'note': f'CommunityDragon has not published set {dd_set} stats yet (it has set {s["number"]})'}
+        champs, traits, items = dd_champs, dd_traits, []
+        s = {'number': dd_set}
+        print(f'Using Data Dragon roster for set {dd_set} (stats pending)')
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))

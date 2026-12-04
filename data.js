@@ -10,6 +10,9 @@ const GROUPS = [
   [it => ['Trinity Force', 'Essence Reaver', 'Lich Bane', 'Iceborn Gauntlet'].includes(it.name), 'spellblade'],
 ];
 
+// Riot names patches by year (2026 → "26.x") while game data uses 16.x: show the public number.
+export const publicPatch = v => { const [maj, min] = String(v).split('.').map(Number); return maj >= 14 && maj < 20 ? `${maj + 10}.${min}` : `${maj}.${min}`; };
+
 export async function loadData() {
   const versions = await (await fetch(`${DD}/api/versions.json`)).json();
   const v = versions[0];

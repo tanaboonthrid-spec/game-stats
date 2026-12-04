@@ -1,5 +1,5 @@
 import { registerGuide } from './guide.js';
-import { loadData } from './data.js';
+import { loadData, publicPatch } from './data.js';
 import { evaluate, isApChampion } from './calc.js';
 import { STAGES, spellsAt, stageBuilds, fixedItems } from './lol-core.js';
 
@@ -175,10 +175,10 @@ $('#search').addEventListener('input', e => { state.search = e.target.value; ren
 
 loadData().then(d => {
   data = d;
-  $('#patch').textContent = `แพตช์ ${d.version}`;
+  $('#patch').textContent = `แพตช์ ${publicPatch(d.version)}`;
   if (d.spellsVersion && d.spellsVersion !== d.version) {
     $('#spell-warn').hidden = false;
-    $('#spell-warn').textContent = `ข้อมูลสกิลเป็นของแพตช์ ${d.spellsVersion} (ยังไม่ได้รัน scripts/build_spells.py สำหรับแพตช์ใหม่)`;
+    $('#spell-warn').textContent = `ข้อมูลสกิลเป็นของแพตช์ ${publicPatch(d.spellsVersion)} (ยังไม่ได้รัน scripts/build_spells.py สำหรับแพตช์ใหม่)`;
   }
   render();
 }).catch(err => {

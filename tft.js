@@ -13,6 +13,7 @@ const state = { star: 2, cost: 0, sort: 'power', search: '', selected: null, tea
 let data;
 
 function calc(u, star) {
+  if (!u.stats) return { hp: 0, dmg: 0, dps: 0, ehp: 0, power: 0, cast: null, pending: true }; // new set: stats not published yet
   const s = u.stats, m = STAR_MULT[star - 1];
   const hp = s.hp * m, dmg = s.damage * m;
   const dps = dmg * s.attackSpeed * (1 + (s.critChance || 0) * ((s.critMultiplier || 1) - 1));
@@ -28,6 +29,7 @@ function rows() {
     .filter(u => (!state.cost || u.cost === state.cost) && (!q || u.name.toLowerCase().includes(q) || u.traits.some(t => t.toLowerCase().includes(q))))
     .map(u => ({ u, c: calc(u, state.star) }));
   const key = state.sort;
+  if (data.partial) return list.sort((a, b) => a.u.cost - b.u.cost || a.u.name.localeCompare(b.u.name));
   return list.sort((a, b) => key === 'cast' ? (a.c.cast ?? 99) - (b.c.cast ?? 99) : b.c[key] - a.c[key]);
 }
 
@@ -39,7 +41,7 @@ function renderControls() {
 
 function unitCell(u) {
   return `<td class="champ"><img src="${esc(u.icon)}" alt="" style="border:2px solid ${COST_COLOR[u.cost]}"><div><b>${esc(u.name)}</b>
-    <small>${u.cost} ทอง · ${u.traits.map(esc).join(' · ')}</small></div></td>`;
+    <small>${u.cost} ทอง${u.traits.length ? ' · ' + u.traits.map(esc).join(' · ') : ''}</small></div></td>`;
 }
 
 function renderTable() {
@@ -47,8 +49,8 @@ function renderTable() {
   $('#count').textContent = `${list.length} ตัว · ${'★'.repeat(state.star)}`;
   $('#unit-body').innerHTML = list.map(({ u, c }, i) => `<tr data-id="${esc(u.id)}" class="${esc(state.selected === u.id ? 'sel' : '')}">
     <td class="rank">${i + 1}</td>${unitCell(u)}
-    <td class="num">${fmt(c.dps)}</td><td class="num">${fmt(c.ehp)}</td><td class="num"><b>${fmt(c.power)}</b></td>
-    <td>${c.cast === null ? '-' : fmt(c.cast, 1) + ' วิ'}</td>
+    ${c.pending ? '<td colspan="4" class="hint">รอข้อมูลสถิติเซ็ตใหม่</td>' : `<td class="num">${fmt(c.dps)}</td><td class="num">${fmt(c.ehp)}</td><td class="num"><b>${fmt(c.power)}</b></td>
+    <td>${c.cast === null ? '-' : fmt(c.cast, 1) + ' วิ'}</td>`}
     <td><button class="mini" data-add="${esc(u.id)}" title="เพิ่มเข้าทีม">+</button></td></tr>`).join('');
 }
 
@@ -57,6 +59,12 @@ function renderDetail() {
   const u = data.champions.find(x => x.id === state.selected);
   if (!u) { el.hidden = true; return; }
   el.hidden = false;
+  if (!u.stats) {
+    el.innerHTML = `<div class="detail-head"><img src="${esc(u.icon)}" alt=""><div><h3>${esc(u.name)} <small>${u.cost} ทอง</small></h3>
+      <p>สถิติ สกิล และเทรตของยูนิตเซ็ตใหม่ยังไม่ออกจากแหล่งข้อมูล ระบบตรวจทุกวันและจะแสดงให้อัตโนมัติ</p></div><button class="close">✕</button></div>`;
+    el.querySelector('.close').onclick = () => { state.selected = null; render(); };
+    return;
+  }
   const s = u.stats;
   el.innerHTML = `<div class="detail-head"><img src="${esc(u.icon)}" alt=""><div><h3>${esc(u.name)} <small>${u.cost} ทอง · ${u.traits.map(esc).join(' · ')}</small></h3>
       <p>เลือด ${fmt(s.hp)} · ดาเมจ ${fmt(s.damage)} · ตีเร็ว ${fmt(s.attackSpeed, 2)} · เกราะ ${fmt(s.armor)} · ต้านเวท ${fmt(s.magicResist)} · มานา ${fmt(s.initialMana)}/${fmt(s.mana)} · ระยะ ${fmt(s.range)}</p></div>
@@ -90,7 +98,7 @@ function renderTeam() {
   $('#traits').innerHTML = traits.map(x => `<div class="trait ${x.reached ? 'active' : ''}" title="${esc(x.t.desc)}">
       ${x.t.icon ? `<img src="${esc(x.t.icon)}" alt="">` : ''}<b>${esc(x.name)}</b> <span>${x.n}</span>
       <small>${x.t.breakpoints.map(b => `<span class="${esc(x.n >= b ? 'hit' : '')}">${b}</span>`).join(' / ')}${x.next ? ` · ขาดอีก ${x.next - x.n}` : ''}</small></div>`).join('')
-    || '<p class="hint">ยังไม่มีเทรต</p>';
+    || `<p class="hint">${data.partial ? 'รอข้อมูลเทรตของเซ็ตใหม่' : 'ยังไม่มีเทรต'}</p>`;
 }
 
 function renderItems() {
@@ -122,6 +130,12 @@ $('#item-search').addEventListener('input', e => { state.itemQ = e.target.value;
 renderNav('tft');
 fetch('data/tft.json').then(r => r.json()).then(d => {
   data = d;
-  $('#ver').textContent = `เซ็ต ${d.set} · แพตช์ ${d.version.split('.').slice(0, 2).join('.')}`;
+  $('#ver').textContent = d.partial ? `เซ็ต ${d.set} · รายชื่อยูนิตล่าสุด` : `เซ็ต ${d.set}`;
+  if (d.partial) {
+    const n = document.querySelector('.notice');
+    if (n) n.innerHTML = `<b>เซ็ต ${d.set} เพิ่งเปิด:</b> ตอนนี้แสดงรายชื่อยูนิต ราคา และรูป จาก Riot Data Dragon ได้แล้ว
+      ส่วนสถิติ สกิล เทรตของแต่ละตัว และสูตรไอเทมจะขึ้นอัตโนมัติเมื่อแหล่งข้อมูล (CommunityDragon) อัปเดต — ระบบตรวจทุกวัน`;
+    document.querySelectorAll('#sorts, #stars').forEach(e => { e.style.display = 'none'; if (e.previousElementSibling) e.previousElementSibling.style.display = 'none'; });
+  }
   render(); renderItems();
 }).catch(err => { $('#ver').textContent = 'โหลดข้อมูลไม่สำเร็จ: ' + err.message; });
