@@ -6,6 +6,8 @@ import json, os, re, sys, urllib.request
 
 CD = 'https://raw.communitydragon.org/latest'
 OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'tft.json')
+SIM_OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'tft-sim.json')
+BASE = ['BFSword', 'RecurveBow', 'NeedlesslyLargeRod', 'TearOfTheGoddess', 'ChainVest', 'NegatronCloak', 'GiantsBelt', 'SparringGloves']
 
 
 def get(url, cache, name):
@@ -65,6 +67,35 @@ def ddragon_roster():
     return set_no, out_c, out_t, v
 
 
+def sim_items(data, set_item_names):
+    """Craftable items of the set with their numeric effects, for the battle simulator.
+    Set-specific copies (DA_*) carry no effects, so the matching TFT_Item_* entry is used."""
+    by_api = {i['apiName']: i for i in data['items']}
+    base = {f'TFT_Item_{b}' for b in BASE}
+
+    def eff(it):
+        out = {}
+        for k, v in (it.get('effects') or {}).items():
+            if isinstance(v, (int, float)) and not k.startswith('{'):
+                out[k.replace('_NotStatBar', '')] = round(v, 4)
+        return out
+
+    comps = [{'id': a, 'name': by_api[a]['name'], 'icon': asset(by_api[a].get('icon')), 'effects': eff(by_api[a]), 'component': True}
+             for a in sorted(base) if a in by_api]
+    items = []
+    for it in data['items']:
+        c = it.get('composition') or []
+        if (it['apiName'].startswith('TFT_Item_') and len(c) == 2 and all(x in base for x in c)
+                and it.get('name') in set_item_names and 'Tactician' not in it['name'] and 'Thief' not in it['name']):
+            items.append({'id': it['apiName'], 'name': it['name'], 'icon': asset(it.get('icon')), 'desc': clean(it.get('desc')),
+                          'from': [by_api[x]['name'] for x in c], 'effects': eff(it)})
+    seen, uniq = set(), []
+    for it in sorted(items, key=lambda x: x['name']):
+        if it['name'] not in seen:
+            seen.add(it['name']); uniq.append(it)
+    return comps, uniq
+
+
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     cache = sys.argv[1] if len(sys.argv) > 1 else None
@@ -109,6 +140,14 @@ def main():
                       'effects': {k: v for k, v in (it.get('effects') or {}).items() if isinstance(v, (int, float)) and not k.startswith('{')}})
 
     out = {'version': meta['version'].split('+')[0], 'set': s['number'], 'champions': champs, 'traits': traits, 'items': items}
+
+    # Battle simulator: always the newest set that has full stats on CommunityDragon.
+    comps, sim_it = sim_items(data, {by_api[a]['name'] for a in s['items'] if a in by_api and by_api[a].get('name')})
+    sim = {'version': out['version'], 'set': s['number'], 'champions': champs, 'traits': traits, 'components': comps, 'items': sim_it}
+    os.makedirs(os.path.dirname(SIM_OUT), exist_ok=True)
+    with open(SIM_OUT, 'w', encoding='utf-8') as f:
+        json.dump(sim, f, ensure_ascii=False, separators=(',', ':'))
+    print(f"TFT simulator data: set {s['number']}, {len(champs)} champions, {len(sim_it)} items -> {os.path.normpath(SIM_OUT)}")
 
     # A newer set on Data Dragon than on CommunityDragon = the set just launched: publish its roster now,
     # full stats arrive automatically on a later daily run once CommunityDragon updates.

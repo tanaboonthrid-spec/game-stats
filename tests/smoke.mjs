@@ -5,6 +5,7 @@ const pages = {
   'index.html': "document.querySelectorAll('#champ-body tr').length",
   'team.html': "document.querySelectorAll('#result-body tr').length",
   'tft.html': "document.querySelectorAll('#unit-body tr').length",
+  'tft-battle.html': "document.querySelectorAll('#bt-board .bu').length",
   'dota.html': "document.querySelectorAll('#hero-body tr').length",
   'valorant.html': "document.querySelectorAll('#board image').length",
   'valorant-eco.html': "document.querySelectorAll('#pool .map-opt').length",

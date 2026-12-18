@@ -1,0 +1,38 @@
+// TFT battle simulator page: add units, items, stars, drag, fight replay, 300-fight simulation.
+import { launch } from './cdp.mjs';
+const B = 'http://localhost:8000/';
+const b = await launch(1280, 900);
+const out = [];
+const check = async (name, expr) => { const v = await b.js(expr); const ok = v === true; out.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  → ' + JSON.stringify(v)}`); return v; };
+const run = e => b.js(e);
+await b.goto(B + 'tft-battle.html', 9000);
+await run("document.querySelector('dialog.guide[open] .g-ok')?.click(); 1");
+await check('random teams placed on load', "document.querySelectorAll('#bt-board .bu.side-A').length >= 5 && document.querySelectorAll('#bt-board .bu.side-B').length >= 5");
+await run("document.querySelector('#clear-A').click(); 1");
+await check('clear our team', "document.querySelectorAll('#bt-board .bu.side-A').length === 0");
+await run("document.querySelector('[data-cost=\"4\"]').click(); document.querySelector('[data-add]').click(); 1"); await b.sleep(200);
+await check('add a 4-cost unit, panel opens', "document.querySelectorAll('#bt-board .bu.side-A').length === 1 && !!document.querySelector('#unit-panel .up-head')");
+await run("document.querySelector('[data-star=\"3\"]').click(); 1");
+await check('set 3 stars', "document.querySelector('#unit-panel [data-star=\"3\"]').classList.contains('on') && document.querySelector('#bt-board .bu.side-A .stars').textContent === '★★★'");
+for (let i = 0; i < 3; i++) { await run("document.querySelector('[data-equip]').click(); 1"); await b.sleep(150); await run(`document.querySelectorAll('#item-dlg [data-pick-item]')[${i * 3}].click(); 1`); await b.sleep(150); }
+await check('equip 3 items', "document.querySelectorAll('#unit-panel .islot.full').length === 3 && !document.querySelector('[data-equip]')");
+await run("document.querySelector('[data-unequip=\"0\"]').click(); 1");
+await check('unequip one', "document.querySelectorAll('#unit-panel .islot.full').length === 2");
+const before = await run("document.querySelector('#bt-board .bu.side-A').getAttribute('transform')");
+await run(`(()=>{const g=document.querySelector('#bt-board .bu.side-A'); const r=g.getBoundingClientRect(); const s=document.querySelector('#bt-board');
+  const hx=[...document.querySelectorAll('.hex[data-hex=\"7,0\"]')][0].getBoundingClientRect();
+  g.dispatchEvent(new PointerEvent('pointerdown',{clientX:r.x+r.width/2,clientY:r.y+r.height/2,bubbles:true,pointerId:1}));
+  s.dispatchEvent(new PointerEvent('pointermove',{clientX:hx.x+hx.width/2,clientY:hx.y+hx.height/2,bubbles:true,pointerId:1}));
+  s.dispatchEvent(new PointerEvent('pointerup',{clientX:hx.x+hx.width/2,clientY:hx.y+hx.height/2,bubbles:true,pointerId:1})); return 1})()`);
+await check('drag unit to corner hex', `document.querySelector('#bt-board .bu.side-A').getAttribute('transform') !== ${JSON.stringify(before)} && JSON.parse(localStorage.getItem('tft-battle')).A[0].pos.join() === '7,0'`);
+await run("document.querySelector('#speed').value='4'; document.querySelector('#fight').click(); 1"); await b.sleep(9000);
+await check('fight replay ends with banner + result', "!document.querySelector('#bt-banner').hidden && /ชนะ|เสมอ/.test(document.querySelector('#bt-banner').textContent) && document.querySelectorAll('#result-body tr').length >= 2");
+await run("document.querySelector('#back-setup')?.click(); document.querySelector('#monte').click(); 1"); await b.sleep(2500);
+await check('300 fights → win bar sums to 100%', "(()=>{const w=[...document.querySelectorAll('#winbar .wb')].reduce((s,e)=>s+parseFloat(e.style.width),0); return Math.abs(w-100)<0.5 && document.querySelector('#result-sub').textContent.includes('300')})()");
+await run("document.querySelector('#mirror').click(); 1");
+await check('mirror copies team', "document.querySelectorAll('#bt-board .bu.side-B').length === document.querySelectorAll('#bt-board .bu.side-A').length");
+await b.goto(B + 'tft-battle.html', 7000);
+await check('setup persists after reload', "JSON.parse(localStorage.getItem('tft-battle')).A.length === 1 && document.querySelectorAll('#bt-board .bu').length === 2");
+if (b.errors.length) out.push('ERRORS: ' + [...new Set(b.errors)].join(' | '));
+console.log(out.join('\n'));
+await b.close();

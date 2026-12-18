@@ -3,6 +3,7 @@ const LINKS = [
   ['index.html', 'LoL จัดอันดับดาเมจ'],
   ['team.html', 'LoL จัดทีม 5v5'],
   ['tft.html', 'TFT'],
+  ['tft-battle.html', 'TFT จำลองต่อสู้'],
   ['dota.html', 'Dota 2'],
   ['valorant.html', 'Valorant วางแผนแมพ'],
   ['valorant-eco.html', 'Valorant ดราฟ/แผนแมตช์'],

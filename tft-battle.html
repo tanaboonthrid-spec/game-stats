@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TFT จำลองการต่อสู้ — จัดทีม ใส่ไอเทม แล้วดูว่าใครชนะ</title>
+  <meta name="description" content="จำลองการต่อสู้ TFT: วางยูนิตบนกระดาน เลือกดาวและไอเทม แล้วจำลอง 300 ไฟต์เพื่อดูอัตราชนะ ดาเมจของแต่ละตัว และดูรีเพลย์การต่อสู้">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="extra.css">
+  <link rel="stylesheet" href="tft-battle.css">
+  <link rel="canonical" href="https://tanaboonthrid-spec.github.io/game-stats/tft-battle.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Game Stats">
+  <meta property="og:title" content="TFT จำลองการต่อสู้ — จัดทีม ใส่ไอเทม แล้วดูว่าใครชนะ">
+  <meta property="og:description" content="วางยูนิตบนกระดาน เลือกดาวและไอเทม แล้วจำลอง 300 ไฟต์เพื่อดูอัตราชนะ ดาเมจของแต่ละตัว และดูรีเพลย์การต่อสู้">
+  <meta property="og:url" content="https://tanaboonthrid-spec.github.io/game-stats/tft-battle.html">
+  <meta property="og:image" content="https://tanaboonthrid-spec.github.io/game-stats/images/og.png">
+  <meta property="og:locale" content="th_TH">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <nav class="topnav"></nav>
+  <header>
+    <h1>TFT จำลองการต่อสู้ <span id="ver" class="badge">กำลังโหลด…</span></h1>
+    <p>เลือกยูนิตแล้ววางบนกระดาน (ครึ่งล่าง = ทีมเรา, ครึ่งบน = ศัตรู) · กดยูนิตบนกระดานเพื่อเปลี่ยนดาวและใส่ไอเทม · กด "ต่อสู้" ดูรีเพลย์ หรือ "จำลอง 300 ไฟต์" ดูอัตราชนะ</p>
+  </header>
+  <main>
+    <div class="notice" id="sim-notice">ตัวจำลองใช้ค่าสถานะจริงของยูนิตและไอเทม (เลือด ดาเมจ ความเร็วตี เกราะ ต้านเวท มานา ระยะ และเอฟเฟกต์ไอเทมหลัก ๆ)
+      แต่ <b>สกิลเป็นแบบประมาณการ</b> (ดาเมจเวท/โล่ตามราคาและดาวของยูนิต) และ<b>ยังไม่คิดโบนัสเทรต</b> ผลจึงใช้เทียบความแรงคร่าว ๆ ไม่ใช่ผลจริง 100%</div>
+
+    <div class="bt-layout">
+      <section class="card bt-pick">
+        <h2>ยูนิต <small id="pick-hint">กดยูนิต แล้วกดช่องบนกระดาน</small></h2>
+        <div class="chips" id="bt-side"></div>
+        <div class="chips" id="bt-costs"></div>
+        <input id="bt-search" type="search" placeholder="ค้นหายูนิตหรือเทรต…" class="wide-input">
+        <div id="bt-units" class="bt-units"></div>
+      </section>
+
+      <section class="card bt-board-card">
+        <div class="bt-teamline enemy"><b>ศัตรู</b> <span id="count-B"></span> <button class="mini" id="random-B">สุ่มทีม</button> <button class="mini" id="clear-B">ล้าง</button></div>
+        <div class="bt-board-wrap"><svg id="bt-board" class="bt-board" role="img" aria-label="กระดาน TFT"></svg>
+          <div id="bt-banner" class="bt-banner" hidden></div></div>
+        <div class="bt-teamline ally"><b>ทีมเรา</b> <span id="count-A"></span> <button class="mini" id="random-A">สุ่มทีม</button> <button class="mini" id="clear-A">ล้าง</button>
+          <button class="mini" id="mirror">คัดลอกทีมเราไปฝั่งศัตรู</button> <button class="mini" id="swap">สลับฝั่ง</button></div>
+        <div class="bt-actions">
+          <button id="fight" class="primary">⚔ ต่อสู้ (ดูรีเพลย์)</button>
+          <button id="monte" class="primary alt">🎲 จำลอง 300 ไฟต์</button>
+          <label class="speed">ความเร็ว <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+          <span id="clock" class="clock">0.0 วิ</span>
+        </div>
+      </section>
+
+      <section class="card bt-side-panel">
+        <div id="unit-panel"><h2>ตั้งค่ายูนิต</h2><p class="hint">กดยูนิตบนกระดานเพื่อเลือกดาว ★ และใส่ไอเทมได้ 3 ชิ้น · ลากยูนิตเพื่อย้ายช่อง</p></div>
+        <div id="traits-box"></div>
+      </section>
+    </div>
+
+    <section class="card" id="result-card" hidden>
+      <h2>ผลการจำลอง <small id="result-sub"></small></h2>
+      <div id="winbar" class="winbar"></div>
+      <div class="scroll"><table class="bt-table"><thead><tr><th>ยูนิต</th><th>ฝั่ง</th><th>ดาเมจที่ทำ</th><th>ดาเมจที่รับ</th><th>ร่ายสกิล</th><th>รอดจนจบ</th></tr></thead>
+        <tbody id="result-body"></tbody></table></div>
+    </section>
+
+    <dialog id="item-dlg" class="item-dlg"></dialog>
+  </main>
+  <footer>
+    <p>สูตร: ดาว 2/3 = เลือดและดาเมจ ×1.8 / ×3.24 · ดาเมจกายภาพลดด้วย 100/(100+เกราะ) · เวทลดด้วย 100/(100+ต้านเวท) · ตี 1 ครั้งได้มานา 10 · โดนตีได้มานา 1% ของดาเมจก่อนลด + 3% หลังลด ·
+      สกิลประมาณการ: ตัวโจมตี = ดาเมจเวท 220–700 ตามราคา × (1 / 1.5 / 2.25 ตามดาว) × AP · ตัวแทงค์ = โล่ + ดาเมจเล็กน้อย · เกิน 30 วินาที = เสมอ · ข้อมูล: CommunityDragon</p>
+    <p>This site isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in
+      producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+  </footer>
+  <script type="module" src="tft-battle.js"></script>
+</body>
+</html>
